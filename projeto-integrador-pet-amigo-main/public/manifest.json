@@ -1,0 +1,22 @@
+{
+  "name": "Pet Amigo",
+  "short_name": "Pet Amigo",
+  "description": "Conectando vidas. Transformando histórias. Adote com um clique.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#26CC6B",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

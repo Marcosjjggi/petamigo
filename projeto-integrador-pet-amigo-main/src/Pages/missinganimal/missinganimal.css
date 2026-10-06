@@ -1,0 +1,560 @@
+@import '../../context/variables.css';
+
+/* --- Página de Animais Desaparecidos --- */
+.missing-animal-page {
+    width: 100%;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.missingpage-title {
+    color: var(--black-text-details);
+    font-size: 2.5rem;
+    margin: 0;
+}
+
+/* --- Container do Mapa --- */
+.missing-map-container {
+    width: 100%;
+    height: 40vh;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 4px 15px #1a8a493d;
+}
+
+/* --- Seção de Ações do Usuário --- */
+.missingpage-user-actions {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    gap: 1.5rem;
+    margin-top: 1rem;
+}
+
+.action-button {
+    flex-grow: 1;
+    max-width: 49%;
+    padding: 1rem;
+    border-radius: 12px;
+    border: 2px solid transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    font-size: 1.1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease-in-out;
+}
+
+.action-button svg {
+    font-size: 1.5rem;
+}
+
+.action-button.primary {
+    background-color: var(--green-primary);
+    color: white;
+}
+
+.action-button.primary:hover {
+    background-color: #1cb85d;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(var(--rgb-green-primary-values), 0.3);
+}
+
+.action-button.secondary {
+    background-color: transparent;
+    color: var(--green-primary);
+    border-color: var(--green-primary);
+}
+
+.action-button.secondary:hover {
+    background-color: var(--green-primary);
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(var(--rgb-green-primary-values), 0.2);
+}
+
+@media (max-width: 600px) {
+    .missingpage-user-actions {
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .action-button {
+        max-width: 100%;
+    }
+}
+
+/* --- Seção da Lista de Animais --- */
+.missing-list-section {
+    margin-top: 2rem;
+    width: 100%;
+}
+
+.missing-list-title {
+    font-size: 1.8rem;
+    color: var(--black-text-details);
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid #eee;
+}
+
+.missing-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.5rem;
+}
+
+/* --- Estilo do Card Individual --- */
+.missing-card {
+    background-color: white;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+    transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+    display: flex;
+    flex-direction: column;
+}
+
+.missing-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+}
+
+.missing-card-image {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+}
+
+.missing-card-info {
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.missing-card-info h3 {
+    margin: 0;
+    font-size: 1.25rem;
+    color: var(--black-text-details);
+}
+
+.missing-card-breed {
+    margin: 0;
+    font-size: 0.9rem;
+    color: #555;
+}
+
+.missing-card-location, .missing-card-date {
+    margin: 0;
+    font-size: 0.85rem;
+    color: #777;
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+}
+
+/* --- Botão de Informações no Card --- */
+.missing-card-actions {
+    padding: 0 1rem 1rem 1rem;
+    margin-top: 0.5rem;
+}
+
+.info-button {
+    width: 100%;
+    padding: 12px;
+    font-size: 1rem;
+    font-weight: 600;
+    border-radius: 8px;
+    border: none;
+    background-color: var(--green-primary);
+    color: white;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.info-button:hover {
+    background-color: var(--green-darker);
+    transform: scale(1.02);
+}
+
+/* --- Estilos para Modais --- */
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes slideInUp {
+    from { transform: translateY(20px); }
+    to { transform: translateY(0); }
+}
+
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    backdrop-filter: blur(5px);
+    animation: fadeIn 0.3s ease-out;
+}
+
+.modal-content {
+    background: white;
+    padding: 2rem;
+    border-radius: 16px;
+    width: 90%;
+    max-width: 700px;
+    position: relative;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    animation: slideInUp 0.3s ease-out;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.close-button {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    background: #f1f1f1;
+    border: none;
+    font-size: 1.5rem;
+    cursor: pointer;
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #888;
+    transition: all 0.2s ease;
+}
+
+.close-button:hover {
+    background: #e0e0e0;
+    color: #333;
+    transform: rotate(90deg);
+}
+
+.modal-content h2 {
+    text-align: center;
+    margin-top: 0;
+    margin-bottom: 2rem;
+    font-size: 1.8rem;
+    color: var(--black-text-details);
+}
+
+.missing-report-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem 2rem;
+}
+
+@media (max-width: 650px) {
+    .missing-report-form {
+        grid-template-columns: 1fr;
+    }
+}
+
+.form-column {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.missing-report-form input,
+.missing-report-form select,
+.missing-report-form textarea {
+    width: 100%;
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    font-size: 1rem;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.missing-report-form input:focus,
+.missing-report-form select:focus,
+.missing-report-form textarea:focus {
+    outline: none;
+    border-color: var(--green-primary);
+    box-shadow: 0 0 0 3px rgba(var(--rgb-green-primary-values), 0.2);
+}
+
+.submit-report-button {
+    grid-column: 1 / -1;
+    padding: 14px;
+    font-size: 1.1rem;
+    font-weight: bold;
+    margin-top: 1.5rem;
+    border: none;
+}
+
+.submit-report-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+.error-message {
+    grid-column: 1 / -1;
+    text-align: center;
+    color: #d32f2f;
+    background-color: #fdecea;
+    padding: 10px;
+    border-radius: 8px;
+    font-weight: 500;
+}
+
+
+/* ========================================================= */
+/* --- ESTILOS ATUALIZADOS DOSMODAIS --- */
+/* ========================================================= */
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+@keyframes slideInUp {
+    from { transform: translateY(20px); }
+    to { transform: translateY(0); }
+}
+@keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    backdrop-filter: blur(5px);
+    animation: fadeIn 0.3s ease-out;
+}
+
+.modal-content {
+    background: white;
+    padding: 2rem;
+    border-radius: 16px;
+    width: 90%;
+    max-width: 700px;
+    position: relative;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    animation: slideInUp 0.3s ease-out;
+    max-height: 90vh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+}
+
+.close-button {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    background: #f1f1f1;
+    border: none;
+    font-size: 1.5rem;
+    cursor: pointer;
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #888;
+    transition: all 0.2s ease;
+}
+
+.close-button:hover {
+    background: #e0e0e0;
+    color: #333;
+    transform: rotate(90deg);
+}
+
+.modal-content h2 {
+    text-align: center;
+    margin-top: 0;
+    margin-bottom: 0.5rem;
+    font-size: 1.8rem;
+    color: var(--black-text-details);
+}
+
+.modal-subtitle {
+    text-align: center;
+    margin-top: 0;
+    margin-bottom: 2rem;
+    color: #666;
+}
+
+/* --- Estilos do Modal de Reporte (MissingReportModal) --- */
+/* ... (estilos do .missing-report-form, .form-column, inputs, etc. da resposta anterior continuam aqui) ... */
+.error-message {
+    grid-column: 1 / -1; /* para o formulário */
+    width: 100%; /* para o modal de lista */
+    box-sizing: border-box;
+    margin-bottom: 1rem;
+    text-align: center;
+    color: #d32f2f;
+    background-color: #fdecea;
+    padding: 10px;
+    border-radius: 8px;
+    font-weight: 500;
+}
+
+
+/* --- NOVOS ESTILOS PARA O MODAL 'MEUS REPORTES' (MyReportsModal) --- */
+.my-reports-modal {
+    max-width: 600px; /* Um pouco mais estreito */
+}
+
+.my-reports-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-top: 1rem;
+}
+
+.my-report-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem;
+    background-color: #f9f9f9;
+    border-radius: 12px;
+    border: 1px solid #eee;
+}
+
+.report-item-photo {
+    width: 60px;
+    height: 60px;
+    border-radius: 8px;
+    object-fit: cover;
+}
+
+.report-info {
+    flex-grow: 1;
+}
+
+.report-info h4 {
+    margin: 0 0 0.25rem 0;
+    font-size: 1.1rem;
+    color: var(--black-text-details);
+}
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: white;
+}
+
+.status-badge.status-missing {
+    background-color: #e53e3e; /* Vermelho */
+}
+
+.status-badge.status-found {
+    background-color: #38a169; /* Verde */
+}
+
+.mark-found-button {
+    padding: 8px 16px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    border-radius: 8px;
+    border: 1px solid var(--green-primary);
+    background-color: transparent;
+    color: var(--green-primary);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.mark-found-button:hover:not(:disabled) {
+    background-color: var(--green-primary);
+    color: white;
+}
+
+.mark-found-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.spinner {
+    animation: spin 1s linear infinite;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: #888;
+}
+
+.empty-state h3 {
+    margin: 1rem 0 0.5rem 0;
+    color: #555;
+}
+
+/* ================================================== */
+/* --- AJUSTES DE RESPONSIVIDADE PARA MOBILE --- */
+/* ================================================== */
+
+@media (max-width: 500px) {
+
+    /* Ajusta o padding do modal em telas pequenas */
+    .modal-content {
+        padding: 1.5rem 1rem;
+    }
+
+    /* Transforma cada item da lista em um 'card' vertical */
+    .my-report-item {
+        /* Usamos grid para ter mais controle sobre o layout */
+        display: grid;
+        grid-template-columns: 60px 1fr; /* Coluna para foto e outra para o texto */
+        grid-template-areas: 
+            "photo info"
+            "actions actions"; /* Área do botão ocupa a linha inteira de baixo */
+        gap: 0.5rem 1rem; /* Ajusta os espaçamentos */
+        align-items: center;
+    }
+
+    .report-item-photo {
+        grid-area: photo; /* Posiciona a foto na área 'photo' */
+    }
+
+    .report-info {
+        grid-area: info; /* Posiciona a informação na área 'info' */
+    }
+
+    .report-actions {
+        grid-area: actions; /* Posiciona as ações na área 'actions' */
+        margin-top: 0.5rem; /* Adiciona um espaço acima do botão */
+    }
+
+    /* O botão agora ocupa toda a largura para um toque mais fácil */
+    .mark-found-button {
+        width: 100%;
+        padding: 12px; /* Aumenta o padding para um alvo de toque maior */
+        font-size: 1rem;
+    }
+}
