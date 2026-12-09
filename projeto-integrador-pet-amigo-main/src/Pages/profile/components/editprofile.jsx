@@ -1,7 +1,8 @@
-import React, {useState, useEffect } from 'react'
+import React, { useState, useEffect } from 'react';
 import { supabase } from '../../../supabaseClient';
 import { useAuth } from '@/context/AuthContext';
 import { v4 as uuidv4 } from 'uuid';
+import { formatPhone, normalizePhoneInput, validatePhone } from '@/utils/validators';
 
 function EditProfilePopup({ profile, onClose, onProfileUpdate }) {
     const { user } = useAuth();
@@ -24,12 +25,13 @@ function EditProfilePopup({ profile, onClose, onProfileUpdate }) {
 
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
+    const [phoneError, setPhoneError] = useState('');
 
     useEffect(() => {
         if (profile) {
             setFormData({
                 bio: profile.bio || '',
-                phone: profile.phone || '',
+                phone: formatPhone(normalizePhoneInput(profile.phone || '')),
                 display_name: profile.display_name || '',
                 full_name: profile.full_name || '',
                 ong_name: profile.ong_name || '',
@@ -43,7 +45,24 @@ function EditProfilePopup({ profile, onClose, onProfileUpdate }) {
 
     const handleTextChange = (e) => {
         const { name, value } = e.target;
+
+        if (name === 'phone') {
+            const maskedPhone = formatPhone(value);
+            setFormData(prev => ({ ...prev, phone: maskedPhone }));
+            if (phoneError) {
+                const check = validatePhone(maskedPhone);
+                setPhoneError(check.valid ? '' : check.error);
+            }
+            return;
+        }
+
         setFormData(prev => ({ ...prev, [name]: value }));
+    };
+
+    const handlePhoneBlur = () => {
+        if (!formData.phone) return;
+        const check = validatePhone(formData.phone);
+        setPhoneError(check.valid ? '' : check.error);
     };
 
     const handleAvatarChange = (e) => {
@@ -74,19 +93,27 @@ function EditProfilePopup({ profile, onClose, onProfileUpdate }) {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        setLoading(true);
         setError('');
+
+        const phoneCheck = validatePhone(formData.phone);
+        if (!phoneCheck.valid) {
+            setPhoneError(phoneCheck.error);
+            return;
+        }
+
+        setPhoneError('');
+        setLoading(true);
 
         try {
             // 1. Faz o upload das novas imagens (se houver)
             const newAvatarUrl = await uploadImage(avatarFile, 'avatares');
             const newBannerUrl = await uploadImage(bannerFile, 'banners');
 
-            // 2. Prepara os dados para atualização
+            // 2. Prepara os dados para atualização com telefone sanitizado (apenas 11 dígitos)
             let tableName = profile.user_type === 'PESSOA' ? 'user_profiles' : 'ong_profiles';
             let dataToUpdate = profile.user_type === 'PESSOA' 
-                ? { display_name: formData.display_name, full_name: formData.full_name, bio: formData.bio, phone: formData.phone }
-                : { ong_name: formData.ong_name, responsible_name: formData.responsible_name, bio: formData.bio, phone: formData.phone };
+                ? { display_name: formData.display_name, full_name: formData.full_name, bio: formData.bio, phone: phoneCheck.digits }
+                : { ong_name: formData.ong_name, responsible_name: formData.responsible_name, bio: formData.bio, phone: phoneCheck.digits };
             
             // Adiciona as novas URLs apenas se um novo arquivo foi enviado
             if (newAvatarUrl) dataToUpdate.avatar_url = newAvatarUrl;
@@ -133,7 +160,23 @@ function EditProfilePopup({ profile, onClose, onProfileUpdate }) {
                     <textarea name="bio" value={formData.bio} onChange={handleTextChange}></textarea>
                     
                     <label>Telefone</label>
-                    <input name="phone" value={formData.phone} onChange={handleTextChange} />
+                    <input
+                        type="tel"
+                        name="phone"
+                        inputMode="numeric"
+                        maxLength={15}
+                        placeholder="(00) 00000-0000"
+                        value={formData.phone}
+                        onChange={handleTextChange}
+                        onBlur={handlePhoneBlur}
+                        aria-invalid={Boolean(phoneError)}
+                        required
+                    />
+                    {phoneError && (
+                        <p className="error-message" role="alert" style={{ color: '#e53e3e', fontSize: '0.85rem', marginTop: '4px' }}>
+                            {phoneError}
+                        </p>
+                    )}
                     
                     <hr />
                     
@@ -145,7 +188,7 @@ function EditProfilePopup({ profile, onClose, onProfileUpdate }) {
                     {bannerPreview && <img src={bannerPreview} alt="Preview do Banner" className="image-preview banner-preview" />}
                     <input type="file" onChange={handleBannerChange} accept="image/*" />
 
-                    {error && <p className="error-message">{error}</p>}
+                    {error && <p className="error-message" role="alert" style={{ color: '#e53e3e' }}>{error}</p>}
                     
                     <div className="popup-actions">
                         <button type="button" className="secondary-button" onClick={onClose}>Cancelar</button>

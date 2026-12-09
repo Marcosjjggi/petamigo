@@ -5,6 +5,7 @@ import { v4 as uuidv4 } from 'uuid';
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
 import { FaUpload } from 'react-icons/fa';
+import { formatPhone, validatePhone } from '@/utils/validators';
 
 function MissingReportModal({ onClose, onSuccess }) {
     const { user } = useAuth();
@@ -25,11 +26,29 @@ function MissingReportModal({ onClose, onSuccess }) {
     const [previewUrl, setPreviewUrl] = useState(null);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
+    const [phoneError, setPhoneError] = useState('');
     const primaryColor = '#26cc6b';
 
     const handleChange = (e) => {
         const { name, value } = e.target;
+
+        if (name === 'contact_phone') {
+            const maskedPhone = formatPhone(value);
+            setFormData(prev => ({ ...prev, contact_phone: maskedPhone }));
+            if (phoneError) {
+                const check = validatePhone(maskedPhone);
+                setPhoneError(check.valid ? '' : check.error);
+            }
+            return;
+        }
+
         setFormData(prev => ({ ...prev, [name]: value }));
+    };
+
+    const handlePhoneBlur = () => {
+        if (!formData.contact_phone) return;
+        const check = validatePhone(formData.contact_phone);
+        setPhoneError(check.valid ? '' : check.error);
     };
 
     const handleFileChange = (e) => {
@@ -51,7 +70,15 @@ function MissingReportModal({ onClose, onSuccess }) {
         e.preventDefault();
         if (!user) { setError("Você precisa estar logado para reportar."); return; }
         if (!selectedFile) { setError("Por favor, adicione uma foto."); return; }
+
+        const phoneCheck = validatePhone(formData.contact_phone);
+        if (!phoneCheck.valid) {
+            setPhoneError(phoneCheck.error);
+            setError(phoneCheck.error);
+            return;
+        }
         
+        setPhoneError('');
         setLoading(true);
         setError('');
 
@@ -75,9 +102,10 @@ function MissingReportModal({ onClose, onSuccess }) {
             await supabase.storage.from('assets-db').upload(filePath, selectedFile);
             const { data: { publicUrl } } = supabase.storage.from('assets-db').getPublicUrl(filePath);
 
-            // --- PASSO 3: INSERIR NO BANCO ---
+            // --- PASSO 3: INSERIR NO BANCO (telefone sanitizado, apenas dígitos) ---
             const reportData = { 
                 ...formData, 
+                contact_phone: phoneCheck.digits,
                 reporter_id: user.id, 
                 photo_url: publicUrl,
                 latitude: coords.latitude, // Salva a latitude encontrada
@@ -148,7 +176,22 @@ function MissingReportModal({ onClose, onSuccess }) {
                         <input id="last_seen_date" type="date" name="last_seen_date" value={formData.last_seen_date} onChange={handleChange} required className="notranslate" translate="no" />
 
                         <label htmlFor="contact_phone" className="notranslate" translate="no">Telefone para Contato *</label>
-                        <input id="contact_phone" name="contact_phone" type="tel" value={formData.contact_phone} onChange={handleChange} required className="notranslate" translate="no" />
+                        <input
+                            id="contact_phone"
+                            name="contact_phone"
+                            type="tel"
+                            inputMode="numeric"
+                            maxLength={15}
+                            placeholder="(00) 00000-0000"
+                            value={formData.contact_phone}
+                            onChange={handleChange}
+                            onBlur={handlePhoneBlur}
+                            aria-invalid={Boolean(phoneError)}
+                            required
+                            className="notranslate"
+                            translate="no"
+                        />
+                        {phoneError && <p className="error-message" role="alert">{phoneError}</p>}
 
                         <label htmlFor="reward" className="notranslate" translate="no">Recompensa (Opcional)</label>
                         <input id="reward" name="reward" value={formData.reward} onChange={handleChange} placeholder="Ex: R$ 100,00" className="notranslate" translate="no" />

@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import "./auth.css";
 import { supabase } from '../../supabaseClient';
+import { onlyDigits, validateCPF, validatePhone } from '@/utils/validators';
 import LoginForm from "./components/LoginForm.jsx";
 import SelectUserType from "./components/SelectUserType.jsx";
 import PersonForm from "./components/PersonForm.jsx";
@@ -46,30 +47,45 @@ function Auth() {
         setError('');
     };
     
-    // CORRIGIDO: Lógica de submit para enviar metadados corretos
-    const handleFinalSubmit = async (addressData) => {
-        setLoading(true);
+    // CORRIGIDO: Lógica de submit valida e sanitiza CPF e telefone antes de enviar ao Supabase
+    const handleFinalSubmit = async (addressData = {}) => {
         setError('');
-    
+
         const finalData = { ...formData, ...addressData };
+
+        if (finalData.user_type === 'PESSOA') {
+            const cpfCheck = validateCPF(finalData.cpf);
+            if (!cpfCheck.valid) {
+                setError(cpfCheck.error);
+                return;
+            }
+        }
+
+        const phoneCheck = validatePhone(finalData.phone);
+        if (!phoneCheck.valid) {
+            setError(phoneCheck.error);
+            return;
+        }
+
+        setLoading(true);
         
         const metadata = {
             user_type: finalData.user_type,
             display_name: finalData.display_name,
             full_name: finalData.full_name,
-            cpf: finalData.cpf,
+            cpf: finalData.user_type === 'PESSOA' ? onlyDigits(finalData.cpf) : '',
             birth_date: finalData.birth_date,
             ong_name: finalData.ong_name,
             cnpj: finalData.cnpj,
             responsible_name: finalData.responsible_name,
-            phone: finalData.phone,
+            phone: onlyDigits(finalData.phone),
             cep: finalData.cep,
             street: finalData.street,
             city: finalData.city,
             state: finalData.state
         };
         
-        const { data, error } = await supabase.auth.signUp({
+        const { data, error: signUpError } = await supabase.auth.signUp({
             email: finalData.email.trim(),
             password: finalData.password,
             options: {
@@ -79,8 +95,8 @@ function Auth() {
     
         setLoading(false);
     
-        if (error) {
-            setError(error.message);
+        if (signUpError) {
+            setError(signUpError.message);
         } else if (data.user) {
             nextStep();
         } else {

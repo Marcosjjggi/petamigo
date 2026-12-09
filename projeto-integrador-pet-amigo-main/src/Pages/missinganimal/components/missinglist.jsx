@@ -1,5 +1,6 @@
 import React from 'react';
 import MissingCard from './missingcard.jsx';
+import { buildWhatsAppNumber } from '@/utils/validators';
 
 function MissingList({ animals, loading }) {
     if (loading) {
@@ -20,7 +21,8 @@ function MissingList({ animals, loading }) {
                             // Exemplo de ação: abrir um chat no WhatsApp com o dono
                             onInfoClick={(pet) => {
                                 const message = `Olá! Tenho informações sobre o desaparecimento de ${pet.pet_name}.`;
-                                const whatsappUrl = `https://wa.me/${pet.contact_phone.replace(/\D/g, '')}?text=${encodeURIComponent(message)}`;
+                                const whatsappNumber = buildWhatsAppNumber(pet.contact_phone);
+                                const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
                                 window.open(whatsappUrl, '_blank');
                             }}
                         />

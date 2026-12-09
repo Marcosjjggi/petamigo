@@ -12,7 +12,7 @@ const SkeletonCard = () => (
     </div>
 );
 
-function Catalog({ animais = [], loading = false, onClearFilters }) {
+function Catalog({ animais = [], loading = false, onClearFilters, onDeleteAnimal, currentProfileId }) {
     
     const handleSeeAllClick = (e) => {
         e.preventDefault();
@@ -50,7 +50,12 @@ function Catalog({ animais = [], loading = false, onClearFilters }) {
             <div className="catalog-grid">
                 {animais.length > 0 ? (
                     animais.map(animal => (
-                        <AnimalCard key={animal.id} animal={animal} />
+                        <AnimalCard
+                            key={animal.id}
+                            animal={animal}
+                            onDeleteAnimal={onDeleteAnimal}
+                            currentProfileId={currentProfileId}
+                        />
                     ))
                 ) : (
                     <div style={{ gridColumn: '1 / -1', textAlign: 'center', padding: '40px 20px' }}>

@@ -5,13 +5,59 @@ import Carousel from "./components/carousel.jsx";
 import Catalog from "./components/catalog.jsx";
 import Categories from "./components/categories.jsx";
 import { supabase } from "../../supabaseClient";
+import { useAuth } from "@/context/AuthContext";
 
 function Home() {
+    const { profile } = useAuth();
     const [searchTerm, setSearchTerm] = useState('');
     const [animais, setAnimais] = useState([]);
     const [loading, setLoading] = useState(true); // Começa como true
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
     const [selectedCategory, setSelectedCategory] = useState(null);
+
+    // Exclui um animal do banco e remove do estado local imediatamente
+    const handleDeleteAnimal = async (animalId, animalName) => {
+        const confirmed = window.confirm(
+            `Tem certeza que deseja excluir o pet "${animalName}"? Esta ação não pode ser desfeita.`
+        );
+        if (!confirmed) return;
+
+        try {
+            // 1. Tenta deletar as fotos vinculadas — falhas são silenciosas (apenas logadas)
+            //    para não bloquear a exclusão do animal principal.
+            try {
+                const { error: photoError } = await supabase
+                    .from('pet_photos')
+                    .delete()
+                    .eq('animal_id', animalId);
+
+                if (photoError) {
+                    console.warn('Aviso: não foi possível deletar fotos do pet (continuando):', photoError.message);
+                }
+            } catch (photoErr) {
+                console.warn('Aviso: exceção ao deletar fotos (continuando):', photoErr);
+            }
+
+            // 2. Deleta o animal — este passo é obrigatório
+            const { error: animalError } = await supabase
+                .from('animals')
+                .delete()
+                .eq('id', animalId);
+
+            if (animalError) {
+                console.error('Erro ao deletar animal:', animalError);
+                alert('Erro ao excluir o pet. Verifique suas permissões.');
+                return;
+            }
+
+            // 3. Remove do estado local — sem reload de página
+            setAnimais(prev => prev.filter(a => a.id !== animalId));
+
+        } catch (err) {
+            console.error('Erro inesperado ao deletar:', err);
+            alert('Ocorreu um erro inesperado. Tente novamente.');
+        }
+    };
 
     // useEffect agora busca os animais com base no searchTerm
     useEffect(() => {
@@ -99,7 +145,9 @@ function Home() {
             <Catalog 
                 animais={filteredPets} 
                 loading={loading} 
-                onClearFilters={handleClearFilters} 
+                onClearFilters={handleClearFilters}
+                onDeleteAnimal={handleDeleteAnimal}
+                currentProfileId={profile?.id}
             />
         </div>
     );
