@@ -1,7 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import AnimalCard from './animalcard.jsx';
 import { FaArrowRight } from "react-icons/fa";
-import { supabase } from '../../../supabaseClient';
 
 const SkeletonCard = () => (
     <div className="animal-card skeleton">
@@ -13,42 +12,24 @@ const SkeletonCard = () => (
     </div>
 );
 
-function Catalog() {
-    const [animais, setAnimais] = useState([]);
-    const [loading, setLoading] = useState(true);
-
-    useEffect(() => {
-        const fetchAnimais = async () => {
-            setLoading(true);
-
-            // CORREÇÃO: Usando o nome correto da tabela 'animals' (minúsculo)
-            const { data, error } = await supabase
-                .from('animals')
-                .select(`
-                    *,
-                    pet_photos (*)
-                `)
-                .limit(15);
-
-            if (error) {
-                console.error('Erro ao buscar animais:', error);
-                setAnimais([]);
-            } else {
-                setAnimais(data || []);
-            }
-            
-            setLoading(false);
-        };
-
-        fetchAnimais();
-    }, []);
+function Catalog({ animais = [], loading = false, onClearFilters, onDeleteAnimal, currentProfileId }) {
+    
+    const handleSeeAllClick = (e) => {
+        e.preventDefault();
+        if (onClearFilters) {
+            onClearFilters();
+        }
+    };
 
     if (loading) {
         return (
             <section className="catalog-container">
                 <header className="catalog-header">
                     <h1>Encontre seu novo amigo:</h1>
-                    <a href="/feed" className="see-all-link"><span>Ver todos</span><FaArrowRight /></a>
+                    <a href="#" onClick={handleSeeAllClick} className="see-all-link">
+                        <span>Ver todos</span>
+                        <FaArrowRight />
+                    </a>
                 </header>
                 <div className="catalog-grid">
                     {Array.from({ length: 8 }).map((_, index) => <SkeletonCard key={index} />)}
@@ -61,20 +42,53 @@ function Catalog() {
         <section className="catalog-container">
             <header className="catalog-header"> 
                 <h1>Encontre seu novo amigo:</h1>
-                <a href="/feed" className="see-all-link"><span>Ver todos</span><FaArrowRight /></a>
+                <a href="#" onClick={handleSeeAllClick} className="see-all-link">
+                    <span>Ver todos</span>
+                    <FaArrowRight />
+                </a>
             </header>
             <div className="catalog-grid">
                 {animais.length > 0 ? (
                     animais.map(animal => (
-                        <AnimalCard key={animal.id} animal={animal} />
+                        <AnimalCard
+                            key={animal.id}
+                            animal={animal}
+                            onDeleteAnimal={onDeleteAnimal}
+                            currentProfileId={currentProfileId}
+                        />
                     ))
                 ) : (
-                    <p className="no-animals-message">Nenhum animal para adoção encontrado.</p>
+                    <div style={{ gridColumn: '1 / -1', textAlign: 'center', padding: '40px 20px' }}>
+                        <p style={{ color: 'var(--darkgray-background)', fontSize: '1.1rem', marginBottom: '16px' }}>
+                            Nenhum animal para adoção encontrado com estes filtros.
+                        </p>
+                        <button 
+                            onClick={onClearFilters} 
+                            style={{ 
+                                background: 'var(--green-primary)', 
+                                color: 'white', 
+                                border: 'none', 
+                                padding: '10px 20px', 
+                                borderRadius: '10px', 
+                                cursor: 'pointer',
+                                fontWeight: 'bold',
+                                fontSize: '0.95rem',
+                                transition: 'opacity 0.2s'
+                            }}
+                            onMouseEnter={e => e.currentTarget.style.opacity = '0.9'}
+                            onMouseLeave={e => e.currentTarget.style.opacity = '1'}
+                        >
+                            Limpar Filtros e Ver Todos
+                        </button>
+                    </div>
                 )}
             </div>
             {animais.length > 0 && (
                 <div className='see-all-link-mobile'>
-                    <a href="/feed" className="see-all-link"><span>Ver todos</span><FaArrowRight /></a>
+                    <a href="#" onClick={handleSeeAllClick} className="see-all-link">
+                        <span>Ver todos</span>
+                        <FaArrowRight />
+                    </a>
                 </div>
             )}
         </section>

@@ -15,6 +15,16 @@
   margin-left: 8rem;
 }
 
+@media (min-width: 769px) and (max-width: 1024px) {
+  .app-container {
+    padding: 2vh 1.5rem;
+  }
+
+  .app-content {
+    margin-left: 5rem; /* Alinha com sidebar de 70px em tablets */
+  }
+}
+
 @media screen and (max-width: 768px) {
   .app-container {
     padding: 1rem;

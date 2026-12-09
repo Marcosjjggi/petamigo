@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { supabase } from '../../../supabaseClient'; // Importe o Supabase
+import { buildWhatsAppNumber } from '@/utils/validators';
 
 // Recebe a prop 'isOwner' do componente pai (PetPage.jsx)
 function PetDetails({ pet, isOwner, onEditClick }) {
@@ -30,7 +31,7 @@ function PetDetails({ pet, isOwner, onEditClick }) {
             alert('O responsável por este pet não cadastrou um número de telefone.');
             return;
         }
-        const sanitizedPhoneNumber = phoneNumber.replace(/\D/g, '');
+        const sanitizedPhoneNumber = buildWhatsAppNumber(phoneNumber);
         const message = `Olá, ${ownerDisplayName}! Vi o perfil de ${pet.name} no Pet Amigo e tenho interesse em adotá-lo(a).`;
         const encodedMessage = encodeURIComponent(message);
         const whatsappUrl = `https://wa.me/${sanitizedPhoneNumber}?text=${encodedMessage}`;

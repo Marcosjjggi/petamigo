@@ -6,7 +6,7 @@ import { useAuth } from "@/context/AuthContext"; // Importa o hook de autentica�
 
 // Ícones
 import { TbSettingsFilled, TbMoonFilled, TbSunFilled } from "react-icons/tb";
-import { FaUser } from "react-icons/fa";
+import { FaUser, FaHeart } from "react-icons/fa";
 import { HiVideoCamera } from "react-icons/hi";
 import { GoHomeFill } from "react-icons/go";
 import { LuLogOut } from "react-icons/lu";
@@ -69,46 +69,54 @@ function Navbar() {
                         <span className="sidebar-icon">
                             <img src={logo} alt="petamigologo" />
                         </span>
-                        <h3 className="sidebar-text-logo">Pet Amigo</h3>
+                        <h3 className="sidebar-text-logo notranslate" translate="no">Pet Amigo</h3>
                     </NavLink>
                 </li>
                 
                 <li className="sidebar-item">
                     <NavLink to="/home" end>
                         <span className="sidebar-icon"><GoHomeFill /></span>
-                        <span className="sidebar-text">Início</span>
+                        <span className="sidebar-text notranslate" translate="no">Início</span>
                     </NavLink>
                 </li>
                 <li className="sidebar-item">
-                    <NavLink to="/feed">
+                    <a href="https://www.instagram.com/petamigo.sejabemvindo/" target="_blank" rel="noopener noreferrer">
                         <span className="sidebar-icon"><HiVideoCamera /></span>
-                        <span className="sidebar-text">Feed</span>
-                    </NavLink>
+                        <span className="sidebar-text notranslate" translate="no">Feed</span>
+                    </a>
                 </li>
-                <li className="sidebar-item sidebar-mobile-remove">
+                <li className="sidebar-item">
                    <NavLink to="/missinganimal">
                        <span className="sidebar-icon"><MdError /></span>
-                       <span className="sidebar-text">Desaparecidos</span>
-                   </NavLink>
-                </li>
-                <li className="sidebar-item sidebar-mobile-show">
-                   <NavLink to="/dashboard">
-                       <span className="sidebar-icon"><FaShieldDog /></span>
-                       <span className="sidebar-text">Painel</span>
+                       <span className="sidebar-text notranslate" translate="no">Desaparecidos</span>
                    </NavLink>
                 </li>
                 <li className="sidebar-item">
                     <NavLink to="/profile">
                         <span className="sidebar-icon"><FaUser /></span>
-                        <span className="sidebar-text">Perfil</span>
+                        <span className="sidebar-text notranslate" translate="no">Perfil</span>
                     </NavLink>
                 </li>
-                <li className="sidebar-item sidebar-mobile-remove">
+                <li className="sidebar-item">
                     <NavLink to="/community">
                         <span className="sidebar-icon"><IoChatbubbles /></span>
-                        <span className="sidebar-text">Comunidade</span>
+                        <span className="sidebar-text notranslate" translate="no">Comunidade</span>
                     </NavLink>
                 </li>
+                <li className="sidebar-item">
+                    <NavLink to="/match">
+                        <span className="sidebar-icon"><FaHeart /></span>
+                        <span className="sidebar-text notranslate" translate="no">Match de Adoção</span>
+                    </NavLink>
+                </li>
+                {profile && profile.user_type === 'ONG' && (
+                    <li className="sidebar-item">
+                        <NavLink to="/ong-dashboard">
+                            <span className="sidebar-icon"><FaShieldDog /></span>
+                            <span className="sidebar-text notranslate" translate="no">Painel ONG</span>
+                        </NavLink>
+                    </li>
+                )}
             </ul>
 
             {/* LISTA DE LINKS DO RODAPÉ */}
@@ -118,7 +126,7 @@ function Navbar() {
                     <li className="sidebar-item">
                         <NavLink to="/panel">
                             <span className="sidebar-icon"><FaShield /></span>
-                            <span className="sidebar-text">Moderação</span>
+                            <span className="sidebar-text notranslate" translate="no">Moderação</span>
                         </NavLink>
                     </li>
                 )}
@@ -126,12 +134,12 @@ function Navbar() {
                 <li className="sidebar-item">
                     <NavLink to="/settings">
                         <span className="sidebar-icon"><TbSettingsFilled /></span>
-                        <span className="sidebar-text">Configurações</span>
+                        <span className="sidebar-text notranslate" translate="no">Configurações</span>
                     </NavLink>
                 </li>
                 <li className="sidebar-item night-mode-item" onClick={toggleNightMode}>
                     <span className="sidebar-icon">{isNightMode ? <TbSunFilled /> : <TbMoonFilled />}</span>
-                    <span className="sidebar-text">Modo Noturno</span>
+                    <span className="sidebar-text notranslate" translate="no">Modo Noturno</span>
                     <label className="switch" onClick={e => e.stopPropagation()}>
                         <input type="checkbox" checked={isNightMode} onChange={toggleNightMode} id="night-mode-toggle" name="nightMode" />
                         <span className="slider"></span>
@@ -140,7 +148,7 @@ function Navbar() {
                 <li className="sidebar-item">
                     <button onClick={handleSignOut} className="logout-button">
                         <span className="sidebar-icon"><LuLogOut /></span>
-                        <span className="sidebar-text">Logout</span>
+                        <span className="sidebar-text notranslate" translate="no">Logout</span>
                     </button>
                 </li>
             </ul>

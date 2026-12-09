@@ -34,7 +34,19 @@ function MissingAnimalPage() {
         if (error) {
             console.error('Erro ao buscar animais desaparecidos:', error);
         } else {
-            setMissingAnimals(data || []);
+            const mockPhotos = {
+                1: 'https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&q=80&w=500', // Bolinha
+                2: 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=500', // Frajola
+                3: 'https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&q=80&w=500', // Mel
+                4: 'https://images.unsplash.com/photo-1589941013453-ec89f33b5e95?auto=format&fit=crop&q=80&w=500'  // Thor
+            };
+
+            const normalizedData = (data || []).map(animal => ({
+                ...animal,
+                photo_url: mockPhotos[animal.id] || animal.photo_url
+            }));
+            
+            setMissingAnimals(normalizedData);
         }
         setLoading(false);
     }, []);
@@ -60,14 +72,26 @@ function MissingAnimalPage() {
         if (error) {
             alert("Erro ao buscar seus animais reportados.");
         } else {
-            setMyReportedAnimals(data || []);
+            const mockPhotos = {
+                1: 'https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&q=80&w=500', // Bolinha
+                2: 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=500', // Frajola
+                3: 'https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&q=80&w=500', // Mel
+                4: 'https://images.unsplash.com/photo-1589941013453-ec89f33b5e95?auto=format&fit=crop&q=80&w=500'  // Thor
+            };
+
+            const normalizedData = (data || []).map(animal => ({
+                ...animal,
+                photo_url: mockPhotos[animal.id] || animal.photo_url
+            }));
+
+            setMyReportedAnimals(normalizedData);
             setIsMyReportsModalOpen(true);
         }
     };
 
     return (
         <div className="missing-animal-page">
-            <h1 className="missingpage-title">Mapa de Animais Desaparecidos</h1>
+            <h1 className="missingpage-title notranslate" translate="no">Animais Desaparecidos</h1>
             {loading ? (
                 <div className="map-loading-placeholder">Carregando mapa...</div>
             ) : (
@@ -75,13 +99,13 @@ function MissingAnimalPage() {
             )}
 
             <div className='missingpage-user-actions'> 
-                <button className='action-button primary' onClick={() => setIsReportModalOpen(true)}>
+                <button className='action-button primary notranslate' translate="no" onClick={() => setIsReportModalOpen(true)}>
                     <TbMessageReportFilled />
-                    <span>Reportar</span>
+                    <span>Reportar Pet Perdido</span>
                 </button>
-                <button className='action-button secondary' onClick={handleOpenMyReports}>
+                <button className='action-button secondary notranslate' translate="no" onClick={handleOpenMyReports}>
                     <TbReportSearch />
-                    <span>Meus Animais Reportados</span>
+                    <span>Meus Pets Reportados</span>
                 </button>
             </div>
             

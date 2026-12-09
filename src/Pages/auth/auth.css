@@ -416,6 +416,25 @@ html[data-theme="dark"] .social-button:hover {
     box-shadow: 0 0 0 3px rgba(var(--rgb-green-primary-values), 0.2);
 }
 
+.form-input.input-error {
+    border-color: #e53e3e;
+}
+
+.form-input.input-error:focus {
+    border-color: #e53e3e;
+    box-shadow: 0 0 0 3px rgba(229, 62, 62, 0.2);
+}
+
+.field-error-message {
+    color: #e53e3e;
+    font-size: 0.85rem;
+    font-weight: 500;
+    text-align: left;
+    width: 100%;
+    margin-top: -0.5rem;
+    padding-left: 0.5rem;
+}
+
 .input-hint {
     font-size: 0.8rem;
     color: var(--darkgray-background);

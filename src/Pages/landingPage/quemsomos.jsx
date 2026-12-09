@@ -1,7 +1,19 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import './landing.css';
 
 const QuemSomos = () => {
+  const navigate = useNavigate();
+
+  const handleLearnMore = () => {
+    const section = document.getElementById('funcionalidades');
+    if (section) {
+      section.scrollIntoView({ behavior: 'smooth' });
+    } else {
+      navigate('/auth');
+    }
+  };
+
   return (
     <section id="quemsomos" className="quemsomos-section">
       <h2 className="quemsomos-title">Quem Somos</h2>
@@ -44,7 +56,7 @@ const QuemSomos = () => {
       <div className="quemsomos-cta">
         <h3>Faça a Diferença!</h3>
         <p>Adote um pet hoje mesmo, doe para uma ONG parceira ou experimente o Pet Amigo.</p>
-        <button className="primary-btn">Saiba Mais</button>
+        <button className="primary-btn" onClick={handleLearnMore}>Saiba Mais</button>
       </div>
     </section>
   );

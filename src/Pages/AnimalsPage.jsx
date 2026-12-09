@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import Top from "@/components/Top.jsx";
 import FilterSidebar from "@/components/FilterSidebar.jsx";
 import AnimalCard from "@/components/AnimalCard.jsx";
-import { supabase } from "@/services/supabaseClient.js";
+import { supabase } from "@/supabaseClient";
 import "./home.css"; // Certifique-se de criar este CSS
 
 
@@ -29,7 +29,7 @@ function AnimalsPage() {
         async function fetchAnimals() {
             setLoading(true);
 
-            let query = supabase.from("animais").select("*");
+            let query = supabase.from("animals").select("*");
 
             // Aplicar busca por nome
             if (searchTerm.trim() !== "") {
@@ -67,7 +67,7 @@ function AnimalsPage() {
     useEffect(() => {
         async function fetchFilterOptions() {
             const { data, error } = await supabase
-                .from("animais")
+                .from("animals")
                 .select("species, race, location");
 
             if (error) {

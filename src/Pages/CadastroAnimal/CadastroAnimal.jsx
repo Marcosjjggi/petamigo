@@ -64,7 +64,7 @@ const CadastroAnimal = () => {
                 .insert({
                     name: animal.name,
                     description: animal.description,
-                    age: animal.age,
+                    age: animal.age ? parseInt(animal.age, 10) : null,
                     species: animal.species,
                     breed: animal.breed,
                     gender: animal.gender,
@@ -81,25 +81,35 @@ const CadastroAnimal = () => {
 
             // 2. Faz o upload das imagens e prepara os dados para 'pet_photos'
             const photoUploadPromises = selectedFiles.map(async (file, index) => {
-                const fileExtension = file.name.split(".").pop();
-                const fileName = `${newAnimalId}/${uuidv4()}.${fileExtension}`; // Organiza fotos por ID do animal
-                const filePath = `animais/${fileName}`;
+                try {
+                    const fileExtension = file.name.split(".").pop();
+                    const fileName = `${newAnimalId}/${uuidv4()}.${fileExtension}`; // Organiza fotos por ID do animal
+                    const filePath = `animais/${fileName}`;
 
-                const { error: uploadError } = await supabase.storage
-                    .from("assets-db")
-                    .upload(filePath, file);
+                    console.log(`Iniciando upload do arquivo ${file.name} para o caminho ${filePath}...`);
 
-                if (uploadError) throw uploadError;
+                    const { error: uploadError } = await supabase.storage
+                        .from("assets-db")
+                        .upload(filePath, file);
 
-                const { data: { publicUrl } } = supabase.storage
-                    .from("assets-db")
-                    .getPublicUrl(filePath);
+                    if (uploadError) {
+                        console.error(`Erro no upload da foto ${file.name} no bucket assets-db:`, uploadError);
+                        throw uploadError;
+                    }
 
-                return {
-                    pet_id: newAnimalId,
-                    url: publicUrl,
-                    is_cover: index === 0, // A primeira foto selecionada será a de capa
-                };
+                    const { data: { publicUrl } } = supabase.storage
+                        .from("assets-db")
+                        .getPublicUrl(filePath);
+
+                    return {
+                        pet_id: newAnimalId,
+                        url: publicUrl,
+                        is_cover: index === 0, // A primeira foto selecionada será a de capa
+                    };
+                } catch (uploadErr) {
+                    console.error(`Erro na promise de upload da foto ${file.name}:`, uploadErr);
+                    throw uploadErr;
+                }
             });
             
             const photosToInsert = await Promise.all(photoUploadPromises);
@@ -114,10 +124,15 @@ const CadastroAnimal = () => {
             setAnimal({ name: "", description: "", age: "", species: "", breed: "", gender: "", size: "", location: "" });
             setSelectedFiles([]);
             setImagePreviews([]);
+            alert("Cadastro do animal realizado com sucesso! 🎉");
 
         } catch (error) {
-            setError(error.message);
             console.error("Erro no cadastro do animal:", error);
+            if (error.details) console.error("Detalhes do erro:", error.details);
+            if (error.hint) console.error("Dica do erro:", error.hint);
+            
+            setError(error.message || "Erro desconhecido no cadastro do animal.");
+            alert(`Erro ao realizar o cadastro do animal: ${error.message || "Por favor, verifique os dados e tente novamente."}`);
         } finally {
             setLoading(false);
         }
@@ -198,7 +213,7 @@ const CadastroAnimal = () => {
                             )}
                         </div>
                         <div className="submit-group full-width">
-                            <button type="submit" disabled={loading || !user} className="submit-button">
+                            <button type="submit" disabled={loading} className="submit-button">
                                 {loading ? "Cadastrando..." : "Cadastrar Animal"}
                             </button>
                             {error && <p className="error-message">{error}</p>}

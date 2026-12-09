@@ -25,24 +25,28 @@ const settingsSections = [
     {
         id: "profile",
         title: "Informações do Perfil",
+        subtitle: "Gerencie seus dados pessoais e foto de perfil",
         Icon: IoPersonOutline,
         Content: ProfileInfo,
     },
     {
         id: "account",
         title: "Dados da Conta",
+        subtitle: "Altere sua senha e preferências de e-mail",
         Icon: IoSettingsOutline,
         Content: AccountInfo,
     },
     {
         id: "security",
         title: "Segurança e Privacidade",
+        subtitle: "Controle de visibilidade e dados",
         Icon: IoShieldCheckmarkOutline,
         Content: SecurityInfo,
     },
     {
         id: "notifications",
         title: "Notificações",
+        subtitle: "Avisos sobre novos pets disponíveis",
         Icon: IoNotificationsOutline,
         Content: NotificationsInfo,
     },
@@ -71,11 +75,11 @@ function Settings() {
     return (
         <div className="settings-container">
             <header className="settings-page-header">
-                <h1>Configurações</h1>
+                <h1 className="notranslate" translate="no">Configurações</h1>
             </header>
 
             <div className="settings-list">
-                {settingsSections.map(({ id, title, Icon, Content }) => (
+                {settingsSections.map(({ id, title, subtitle, Icon, Content }) => (
                     <div className="settings-section" key={id}>
                         <div
                             className={`settings-header ${openSection === id ? "open" : ""}`}
@@ -83,7 +87,10 @@ function Settings() {
                         >
                             <div className="settings-title">
                                 <Icon />
-                                <h2>{title}</h2>
+                                <div className="settings-title-text">
+                                    <h2 className="notranslate" translate="no">{title}</h2>
+                                    <span className="settings-subtitle notranslate" translate="no">{subtitle}</span>
+                                </div>
                             </div>
                             <IoIosArrowDown className="arrow-icon" />
                         </div>
@@ -96,12 +103,15 @@ function Settings() {
                     </div>
                 ))}
 
-                {/* Link Estático: Sobre o Projeto */}
+                {/* Link Estático: Sobre o Pet Amigo */}
                 <Link to="/" className="settings-section static-link">
                     <div className="settings-header">
                         <div className="settings-title">
                             <FiInfo />
-                            <h2>Sobre o Projeto</h2>
+                            <div className="settings-title-text">
+                                <h2 className="notranslate" translate="no">Sobre o Pet Amigo</h2>
+                                <span className="settings-subtitle notranslate" translate="no">Projeto desenvolvido por alunos do IFPI - Campus Picos</span>
+                            </div>
                         </div>
                     </div>
                 </Link>
@@ -114,7 +124,10 @@ function Settings() {
                     <div className="settings-header">
                         <div className="settings-title">
                             <PiSignOutBold />
-                            <h2>Sair</h2>
+                            <div className="settings-title-text">
+                                <h2 className="notranslate" translate="no">Sair</h2>
+                                <span className="settings-subtitle notranslate" translate="no">Desconectar da sua conta no aplicativo</span>
+                            </div>
                         </div>
                     </div>
                 </button>

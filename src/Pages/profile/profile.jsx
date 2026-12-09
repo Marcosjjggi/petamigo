@@ -14,10 +14,12 @@ import FloatingActionButton from "./components/FloatingActionButton.jsx";
 import EditProfilePopup from "./components/editprofile.jsx";
 
 function Profile() {
-    const [activeTab, setActiveTab] = useState("galeria");
+    const [activeTab, setActiveTab] = useState("pets"); // Aba padrão "pets" (Meus Pets)
     const [viewedProfile, setViewedProfile] = useState(null);
     const [loadingProfile, setLoadingProfile] = useState(true);
     const [isEditPopupOpen, setIsEditPopupOpen] = useState(false);
+    const [adoptionCount, setAdoptionCount] = useState(0);
+    const [reportedCount, setReportedCount] = useState(0);
 
     const { userId } = useParams();
     const { user: currentUser, loading: authLoading } = useAuth();
@@ -43,8 +45,16 @@ function Profile() {
             return null;
         };
         
-        const profileData = await fetchProfileData(profileIdToFetch);
+        // Busca paralela do perfil e das contagens de métricas no Supabase
+        const [profileData, adoptionRes, reportedRes] = await Promise.all([
+            fetchProfileData(profileIdToFetch),
+            supabase.from("animals").select("*", { count: "exact", head: true }).eq("owner_id", profileIdToFetch),
+            supabase.from("missing_animals").select("*", { count: "exact", head: true }).eq("reporter_id", profileIdToFetch)
+        ]);
+
         setViewedProfile(profileData);
+        setAdoptionCount(adoptionRes.count || 0);
+        setReportedCount(reportedRes.count || 0);
         setLoadingProfile(false);
     }, [userId, currentUser, authLoading]);
 
@@ -80,6 +90,8 @@ function Profile() {
             <ProfileData 
                 profile={viewedProfile} 
                 onEditClick={() => setIsEditPopupOpen(true)} 
+                adoptionCount={adoptionCount}
+                reportedCount={reportedCount}
             />
 
             <section className="profile-section">

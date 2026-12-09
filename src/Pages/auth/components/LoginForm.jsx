@@ -1,134 +1,103 @@
-import React, { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { supabase } from '../../../supabaseClient.js';
-
-import { MdEmail } from "react-icons/md";
-import { FaLock } from "react-icons/fa";
-// import { FcGoogle } from "react-icons/fc"; // Descomente quando implementar o login com Google
-
-function traduzirErro(mensagem) {
-    if (!mensagem) return 'Não foi possível entrar. Tente novamente.';
-    if (mensagem.includes('Invalid login credentials')) return 'E-mail ou senha incorretos.';
-    if (mensagem.includes('Email not confirmed')) return 'Confirme seu e-mail antes de entrar. Verifique sua caixa de entrada.';
-    if (mensagem.includes('Failed to fetch')) return 'Falha de conexão. Verifique sua internet e tente novamente.';
-    return mensagem;
-}
+import React, { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { supabase } from '../../../supabaseClient';
+import { FaEnvelope, FaLock, FaEye, FaEyeSlash } from 'react-icons/fa';
 
 function LoginForm({ onSwitchToRegister }) {
-    const [email, setEmail] = useState('');
-    const [password, setPassword] = useState('');
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState('');
-    const navigate = useNavigate();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [mostrarSenha, setMostrarSenha] = useState(false); // Estado para o olho da senha
+  const navigate = useNavigate();
 
-    const handleLogin = async (e) => {
-        e.preventDefault();
-        setLoading(true);
-        setError('');
+  const handleLogin = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setError("");
 
-        try {
-            const { error: authError } = await supabase.auth.signInWithPassword({
-                email: email.trim(),
-                password: password,
-            });
+    const { error } = await supabase.auth.signInWithPassword({
+      email: email,
+      password: password,
+    });
 
-            if (authError) {
-                setError(traduzirErro(authError.message));
-                return;
-            }
+    if (error) {
+      setError(error.message);
+    } else {
+      navigate('/home');
+    }
+    setLoading(false);
+  };
 
-            navigate('/home');
-        } catch (err) {
-            console.error('Erro inesperado no login:', err);
-            setError(traduzirErro(err?.message));
-        } finally {
-            setLoading(false);
-        }
-    };
+  return (
+    <form className="login-form" onSubmit={handleLogin}>
+      {/* Campo de Email */}
+      <div className="input-group">
+        <label htmlFor="login-email" className="visually-hidden">Endereço de e-mail</label>
+        <FaEnvelope className="input-icon" />
+        <input
+          id="login-email"
+          name="email"
+          type="email"
+          placeholder="Endereço de e-mail"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+        />
+      </div>
 
-    // PARA SER IMPLEMENTADO MAIS TARDE...
-    // const handleGoogleLogin = async () => {
-    //     setError('');
-    //     const { error: authError } = await supabase.auth.signInWithOAuth({
-    //         provider: 'google',
-    //     });
-    //     if (authError) {
-    //         setError(traduzirErro(authError.message));
-    //     }
-    // };
+      {/* Campo de Senha com o Botão de Olho */}
+      <div className="input-group" style={{ position: 'relative' }}>
+        <label htmlFor="login-password" className="visually-hidden">Senha</label>
+        <FaLock className="input-icon" />
+        <input
+          id="login-password"
+          name="password"
+          type={mostrarSenha ? "text" : "password"}
+          placeholder="Senha"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          required
+        />
+        <button
+          type="button"
+          onClick={() => setMostrarSenha(!mostrarSenha)}
+          style={{
+            position: 'absolute',
+            right: '15px',
+            top: '50%',
+            transform: 'translateY(-50%)',
+            background: 'none',
+            border: 'none',
+            cursor: 'pointer',
+            fontSize: '1.2rem',
+            color: '#666'
+          }}
+        >
+          {mostrarSenha ? <FaEyeSlash /> : <FaEye />}
+        </button>
+      </div>
 
-    return (
-        <div className="auth-form-container">
-            <h1>Bem-vindo(a)!</h1>
-            <p className="form-subtitle">Entre na sua conta para continuar.</p>
+      {error && <p className="error-message">{error}</p>}
 
-            <form className="login-form" onSubmit={handleLogin}>
-                <div className="input-group">
-                    <label htmlFor="login-email" className="visually-hidden">Endereço de e-mail</label>
-                    <MdEmail className="input-icon" />
-                    <input
-                        id="login-email"
-                        name="email"
-                        type="email"
-                        placeholder="Endereço de e-mail"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        autoComplete="email"
-                        required
-                    />
-                </div>
+      <div className="form-options">
+        <Link to="/esqueci-senha" className="forgot-password-link">Esqueci minha senha</Link>
+      </div>
 
-                <div className="input-group">
-                    <label htmlFor="login-password" className="visually-hidden">Senha</label>
-                    <FaLock className="input-icon" />
-                    <input
-                        id="login-password"
-                        name="password"
-                        type="password"
-                        placeholder="Senha"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        autoComplete="current-password"
-                        required
-                    />
-                </div>
+      <button type="submit" className="primary-button" disabled={loading}>
+        {loading ? 'Entrando...' : 'Entrar'}
+      </button>
 
-                {error && <p className="error-message">{error}</p>}
-
-                <div className="form-options">
-                    <Link to="/esqueci-minha-senha" className="forgot-password-link">
-                        Esqueci minha senha
-                    </Link>
-                </div>
-
-                <button type="submit" className="primary-button" disabled={loading}>
-                    {loading ? 'Entrando...' : 'Entrar'}
-                </button>
-
-                {/* PARA SER IMPLEMENTADO MAIS TARDE...
-
-                <div className="form-divider">
-                    <hr />
-                    <span>ou</span>
-                    <hr />
-                </div>
-
-                <button type="button" className="social-button" onClick={handleGoogleLogin}>
-                    <FcGoogle />
-                    Entrar com Google
-                </button>
-
-                */}
-            </form>
-
-            <p className="switch-view-text">
-                Não tem uma conta?{' '}
-                <button type="button" onClick={onSwitchToRegister} className="switch-view-button">
-                    Cadastre-se
-                </button>
-            </p>
-        </div>
-    );
+      <div className="form-divider" />
+      
+      <p className="switch-view-text">
+        Não tem uma conta? 
+        <button type="button" onClick={onSwitchToRegister} className="switch-view-button">
+          Cadastre-se
+        </button>
+      </p>
+    </form>
+  );
 }
 
 export default LoginForm;

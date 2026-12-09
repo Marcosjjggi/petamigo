@@ -1,3 +1,8 @@
+
+
+
+
+
 .top-container {
   display: flex;
   width: 100%;
@@ -277,6 +282,12 @@ html[data-theme="dark"] .profile-box:hover {
   transform: scale(1.2);
 }
 
+@media (min-width: 769px) and (max-width: 1024px) {
+  .carousel-container {
+    height: 30vh;
+  }
+}
+
 @media screen and (max-width: 768px) {
   .carousel-container {
     height: 20vh;
@@ -307,20 +318,24 @@ html[data-theme="dark"] .profile-box:hover {
   letter-spacing: 3px;
   padding-left: 2%;
 }
+
+/* O contêiner da lista que será rolável */
 .category-list {
-  display: flex;
+  display: flex; /* Alinha os itens horizontalmente */
   justify-content: space-between;
-  overflow-x: auto;
-  padding-bottom: 1rem;
-  scroll-snap-type: x mandatory;
-  -webkit-overflow-scrolling: touch;
-  margin: 1rem 0;
-  scrollbar-width: none; /* Firefox */
+  overflow-x: auto;  /* Permite rolar no eixo X quando o conteúdo transbordar */
+  padding-bottom: 1rem; /* Espaço para a barra de rolagem não colar nos itens */
+  scroll-snap-type: x mandatory; /* Define que o scroll no eixo X deve "prender" nos elementos */
+  -webkit-overflow-scrolling: touch; /* Melhora a experiência de scroll em iOS */
+  margin: 1rem 0; /* Margem lateral para centralizar o conteúdo */
 }
 
 /* Esconde a barra de rolagem para um visual mais limpo */
 .category-list::-webkit-scrollbar {
   display: none; /* Chrome, Safari, etc. */
+}
+.category-list {
+  scrollbar-width: none; /* Firefox */
 }
 
 /* Cada item (círculo) da categoria */
@@ -358,13 +373,15 @@ html[data-theme="dark"] .profile-box:hover {
   left: 0;
   width: 100%;
   margin: 0;
-  padding: 1.2rem 0.5rem 0.8rem 0.5rem; /* Padding para o texto não colar nas bordas */
+  padding: 1.2rem 0.2rem 0.8rem 0.2rem; /* Reduz padding lateral para ganhar espaço */
   color: white; /* Cor do texto */
   font-family: var(--font-main);
-  font-size: 1.1rem;
-  letter-spacing: 2px;
+  font-size: 0.95rem; /* Tamanho de fonte ideal para evitar cortes */
+  letter-spacing: 1px; /* Espaçamento menor de letras */
   text-align: center;
-  text-shadow: 0 1px 5px rgba(0,0,0,0.6); /* Sombra para melhorar a legibilidade */
+  text-shadow: 0 1px 5px rgba(0,0,0,0.7); /* Sombra para melhorar a legibilidade */
+  white-space: nowrap; /* Impede a quebra de linha do nome da categoria */
+  box-sizing: border-box;
   
   /* Gradiente para garantir que o texto branco seja legível em qualquer foto */
   background: linear-gradient(to top, rgba(0, 0, 0, 1) 0%, transparent 100%);
@@ -410,7 +427,10 @@ html[data-theme="dark"] .profile-box:hover {
 .catalog-grid {
   display: grid;
   gap: 2rem;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 3fr));
+  /* Grid responsivo: cria colunas de no mínimo 260px,
+  e preenche o espaço disponível. O número de colunas se ajusta
+     automaticamente com o tamanho da tela. */
+     grid-template-columns: repeat(auto-fill, minmax(260px, 3fr));
 }
 
 .no-animals-message {
@@ -418,6 +438,7 @@ html[data-theme="dark"] .profile-box:hover {
   color: var(--darkgray-background);
 }
 
+/* --- Estilos para o Esqueleto de Carregamento --- */
 .animal-card.skeleton {
   cursor: default;
 }
@@ -448,6 +469,7 @@ html[data-theme="dark"] .profile-box:hover {
   height: 18px;
 }
 
+/* Efeito de brilho para o esqueleto */
 .skeleton-img, .skeleton-text {
   background-image: linear-gradient(90deg, var(--skeleton-loading-color) 0px, #f5f5f5 40px, var(--skeleton-loading-color) 80px);
   background-size: 600px;
@@ -467,7 +489,7 @@ html[data-theme="dark"] .profile-box:hover {
   background-color: var(--white-background);
   border-radius: 16px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-  overflow: hidden;
+  overflow: hidden; /* Garante que a imagem com borda arredondada não vaze */
   cursor: pointer;
   transition: transform 0.3s ease, box-shadow 0.3s ease;
   display: flex;
@@ -476,14 +498,14 @@ html[data-theme="dark"] .profile-box:hover {
 }
 
 .animal-card:hover {
-  transform: translateY(-8px);
+  transform: translateY(-8px); /* Efeito de "levantar" o card */
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
 }
 
 .animal-card img {
   width: 100%;
-  height: 220px;
-  object-fit: cover;
+  height: 220px; /* Altura fixa para a imagem */
+  object-fit: cover; /* Garante que a imagem preencha o espaço sem distorcer */
 }
 
 .animal-card .animal-info {
@@ -505,29 +527,28 @@ html[data-theme="dark"] .profile-box:hover {
 .animal-location {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 6px; /* Espaço entre o ícone e o texto */
   font-size: 0.85rem;
-  margin-top: 10px !important;
+  margin-top: 10px !important; /* !important para sobrescrever o margin: 0 do seletor acima, se necessário */
   color: var(--darkgray-background);
 }
+
 @media screen and (max-width: 768px) {
   .catalog-header {
     flex-direction: row;
-  }
 
-  .catalog-header h1 {
-    font-size: 1.3rem;
-    letter-spacing: 2px;
-  }
+    h1{
+      font-size: 1.3rem;
+      letter-spacing: 2px;
+    }
 
-  .catalog-header span {
-    font-size: 0.75rem;
+    span {
+      font-size: 0.75rem;
+    }
   }
-
   .catalog-header .see-all-link {
-    display: none;
+    display: none; /* Esconde o link "Ver todos" em telas menores */
   }
-
   .see-all-link-mobile {
     display: flex;
     justify-content: center;
@@ -535,12 +556,81 @@ html[data-theme="dark"] .profile-box:hover {
     font-size: 1rem;
     transition: opacity 0.2s ease;
   }
-
-  .see-all-link-mobile a {
+  
+  .see-all-link-mobile a{
     display: flex;
     align-items: center;
     text-decoration: none;
     color: var(--green-primary);
     gap: 5px;
   }
+}
+
+/* Destaque visual para categoria selecionada na Home */
+.category-item.active {
+  box-shadow: 0 0 20px rgba(38, 204, 107, 0.5) !important;
+  border: 4px solid var(--green-primary);
+  transform: scale(1.05);
+}
+
+html[data-theme="dark"] .category-item.active {
+  box-shadow: 0 0 25px rgba(38, 204, 107, 0.7) !important;
+}
+
+
+
+/* --- Bot�o de Excluir no AnimalCard --- */
+.animal-card-delete-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 10;
+  background-color: rgba(255, 255, 255, 0.9);
+  color: #e53e3e;
+  border: none;
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 0.85rem;
+  opacity: 0;
+  transform: scale(0.85);
+  transition: opacity 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  pointer-events: none;
+}
+
+/* Mostra o bot�o ao passar o mouse no card */
+.animal-card:hover .animal-card-delete-btn {
+  opacity: 1;
+  transform: scale(1);
+  pointer-events: all;
+}
+
+.animal-card-delete-btn:hover {
+  background-color: #e53e3e;
+  color: #fff;
+}
+
+.animal-card-delete-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+/* Spinner de loading do bot�o de excluir */
+.animal-card-delete-spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(229, 62, 62, 0.3);
+  border-top-color: #e53e3e;
+  border-radius: 50%;
+  animation: card-delete-spin 0.7s linear infinite;
+}
+
+@keyframes card-delete-spin {
+  to { transform: rotate(360deg); }
 }

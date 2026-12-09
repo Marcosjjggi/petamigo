@@ -182,14 +182,32 @@ body {
 }
 
 /* --- Media Queries para INÍCIO --- */
+@media (max-width: 1024px) {
+    .hero-section {
+        margin: 20px 30px;
+        padding: 120px 20px;
+    }
+
+    .hero-title {
+        font-size: 2.2rem;
+        max-width: 100%;
+        overflow-wrap: break-word;
+        word-break: break-word;
+    }
+}
+
 @media (max-width: 768px) {
     .hero-section {
         margin: 20px;
         padding: 100px 15px;
+        overflow: hidden;
     }
 
     .hero-title {
-        font-size: 2rem;
+        font-size: 1.6rem;
+        max-width: 100%;
+        overflow-wrap: break-word;
+        word-break: break-word;
     }
 
     .hero-buttons {

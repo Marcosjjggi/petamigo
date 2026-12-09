@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { supabase } from '../../../supabaseClient';
 import { FaCheckCircle, FaSearch, FaPaw, FaSpinner } from 'react-icons/fa'; // Ícones
+import DefaultPetImage from '@/assets/error-image.png'; 
 
 function MyReportsModal({ animals, onClose, onUpdate }) {
     // Carregamento individual por ID e estado de erro
@@ -33,15 +34,15 @@ function MyReportsModal({ animals, onClose, onUpdate }) {
         <div className="modal-overlay" onClick={onClose}>
             <div className="modal-content my-reports-modal" onClick={(e) => e.stopPropagation()}>
                 <button className="close-button" onClick={onClose}>&times;</button>
-                <h2>Meus Animais Reportados</h2>
-                <p className="modal-subtitle">Aqui você pode gerenciar os animais que reportou como desaparecidos.</p>
+                <h2 className="notranslate" translate="no">Meus Pets Reportados</h2>
+                <p className="modal-subtitle notranslate" translate="no">Aqui você pode gerenciar os animais que reportou como desaparecidos.</p>
                 
                 {error && <p className="error-message">{error}</p>}
 
                 <div className="my-reports-list">
                     {animals.length === 0 ? (
                         // 3. Estado de "lista vazia" aprimorado
-                        <div className="empty-state">
+                        <div className="empty-state notranslate" translate="no">
                             <FaPaw size={48} />
                             <h3>Nenhum reporte encontrado</h3>
                             <p>Você ainda não reportou nenhum animal desaparecido.</p>
@@ -49,10 +50,18 @@ function MyReportsModal({ animals, onClose, onUpdate }) {
                     ) : (
                         animals.map(animal => (
                             <div key={animal.id} className="my-report-item">
-                                <img src={animal.photo_url} alt={animal.pet_name} className="report-item-photo" />
+                                <img 
+                                    src={animal.photo_url || DefaultPetImage} 
+                                    alt={animal.pet_name} 
+                                    className="report-item-photo" 
+                                    onError={(e) => {
+                                        e.target.onerror = null;
+                                        e.target.src = DefaultPetImage;
+                                    }}
+                                />
                                 <div className="report-info">
-                                    <h4>{animal.pet_name}</h4>
-                                    <span className={`status-badge status-${animal.status}`}>
+                                    <h4 className="notranslate" translate="no">{animal.pet_name}</h4>
+                                    <span className={`status-badge status-${animal.status} notranslate`} translate="no">
                                         {animal.status === 'found' ? <FaCheckCircle /> : <FaSearch />}
                                         {animal.status === 'found' ? 'Encontrado' : 'Desaparecido'}
                                     </span>
@@ -60,7 +69,8 @@ function MyReportsModal({ animals, onClose, onUpdate }) {
                                 <div className="report-actions">
                                     {animal.status === 'missing' && (
                                         <button 
-                                            className="mark-found-button"
+                                            className="mark-found-button notranslate"
+                                            translate="no"
                                             onClick={() => handleMarkAsFound(animal.id)}
                                             disabled={loadingId !== null} // Desabilita todos os botões durante uma operação
                                         >

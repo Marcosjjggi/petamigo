@@ -221,6 +221,40 @@ input:checked + .slider:before {
     transform: translateX(18px);
 }
 
+/* --- Tablet: sidebar lateral estreita, sem hover expandido --- */
+@media (min-width: 769px) and (max-width: 1024px) {
+    .sidebar {
+        width: 70px;
+        height: 92vh;
+        border-radius: 20px;
+    }
+
+    .sidebar:hover {
+        width: 70px; /* Impede expansão em tablets */
+    }
+
+    .sidebar:hover .sidebar-text,
+    .sidebar:hover .sidebar-text-logo,
+    .sidebar:hover .sidebar-item.night-mode-item .switch {
+        opacity: 0;
+        transform: translateX(-10px);
+    }
+
+    .sidebar-icon {
+        min-width: 70px;
+        font-size: 20px;
+    }
+
+    .sidebar-text,
+    .sidebar-text-logo {
+        display: none;
+    }
+
+    .switch {
+        display: none;
+    }
+}
+
 @media (max-width: 768px) {
     .sidebar {
         position: fixed;
