@@ -1,0 +1,71 @@
+/* Tipografia personalizada */
+@font-face {
+  font-family: 'Coolvetica';
+  src: url('/fonts/coolveticarg-regular.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap; 
+}
+
+
+/* Variáveis globais */
+:root {
+  /* Cores principais */
+  --green-primary: #26cc6b;
+  --green-darker: #1e9e4c;
+  --white-background: #f4f4f4;        /* Usado para fundo principal da página no tema claro */
+  --lightgray-background: #dddddd;    /* Usado para fundo da sidebar no tema claro */
+  --darkgray-background: #8d8d8d;     /* Usado para ícones/texto */
+  --black-text-details: #000000;      /* Usado para texto principal no tema claro */
+  --skeleton-loading-color: #e0e0e0;  /* Cor para esqueleto de carregamento */
+
+  /* RGB primário */
+  --rgb-green-primary-values: 38, 204, 107;
+
+  /* Cores de interação */
+  --sidebar-active-item-bg: #e9f5ea; /* Fundo do item ativo no tema claro */
+  --box-shadow-color: rgba(0, 0, 0, 0.1);
+  --switch-slider-bg: #ccc;
+
+  /* Tipografia */
+  --font-main: 'Coolvetica';
+  --font-regular: Sans-serif;
+}
+
+/* Tema Escuro */
+html[data-theme="dark"] {
+  --green-primary: #26cc6b;            /* Mantém */
+  --white-background: #18191a;        /* Fundo principal da página (MAIS ESCURO) */
+  --lightgray-background: #242526;   /* Fundo da sidebar (UM POUCO MAIS CLARO QUE O PRINCIPAL) */
+  --darkgray-background: #b0b3b8;       /* Ícones/texto no tema escuro */
+  --black-text-details: #e4e6eb;        /* Texto principal no tema escuro */
+  --skeleton-loading-color: #333333;
+
+
+  /* Cores de interação - Tema Escuro */
+  --sidebar-active-item-bg: rgba(var(--rgb-green-primary-values), 0.2);
+  --box-shadow-color: rgba(0, 0, 0, 0.4);
+  --switch-slider-bg: #5a5b5c; /* Cinza para o slider do switch no tema escuro */
+}
+
+/* Reset */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: var(--font-regular);
+  /* max-height: 100%; /* CUIDADO: Esta regra global pode causar problemas. Remova se não for essencial. */
+}
+
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
