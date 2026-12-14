@@ -3,13 +3,14 @@ import { CiSearch } from "react-icons/ci";
 import { FaFilter } from "react-icons/fa6";
 import { RiHeart3Fill } from "react-icons/ri";
 import { IoNotifications } from "react-icons/io5";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import logo from "@/assets/logo.png";
 import DefaultAvatar from "@/assets/default-avatar.png";
 import { useAuth } from "@/context/AuthContext.jsx";
 
-function Top({ searchTerm, setSearchTerm, onOpenSidebar }) {
+function Top({ searchTerm, setSearchTerm }) {
     const { user, profile, loading } = useAuth();
+    const navigate = useNavigate();
 
     if (loading) {
         return (
@@ -36,7 +37,7 @@ function Top({ searchTerm, setSearchTerm, onOpenSidebar }) {
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
                     />
-                    <button className="filter-button" onClick={onOpenSidebar}>
+                    <button className="filter-button" onClick={() => navigate('/filtro')}>
                         <FaFilter className="filter-icon" />
                     </button>
                 </div>
@@ -67,13 +68,13 @@ function Top({ searchTerm, setSearchTerm, onOpenSidebar }) {
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                 />
-                <button className="filter-button" onClick={onOpenSidebar}>
+                <button className="filter-button" onClick={() => navigate('/filtro')} title="Filtrar">
                     <FaFilter className="filter-icon" />
                 </button>
             </div>
             <div className="top-actions">
-                <button className="like-button"><RiHeart3Fill /></button>
-                <button className="notification-button"><IoNotifications /></button>
+                <button className="like-button" onClick={() => navigate('/profile')} title="Curtidas"><RiHeart3Fill /></button>
+                <button className="notification-button" onClick={() => navigate('/settings')} title="Notificações"><IoNotifications /></button>
                 <Link to="/profile" className="profile-box">
                     <img src={avatarUrl} alt="Foto de perfil"/>
                     <div>

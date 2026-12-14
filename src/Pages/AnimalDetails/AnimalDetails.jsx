@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { supabase } from '@/supabaseClient';
-import { useAuth } from '@/context/AuthContext';
 import { 
   FaMapMarkerAlt, 
   FaPaw, 
@@ -24,7 +23,6 @@ const MOCK_NAMES = {
 
 function AnimalDetails() {
   const { id } = useParams();
-  const { user } = useAuth();
   
   const [pet, setPet] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -120,15 +118,6 @@ function AnimalDetails() {
       case 'male': return 'Macho';
       case 'female': return 'Fêmea';
       default: return gender || 'Outro';
-    }
-  };
-
-  const translateSize = (size) => {
-    switch (size) {
-      case 'small': return 'Pequeno';
-      case 'medium': return 'Médio';
-      case 'large': return 'Grande';
-      default: return size || 'Não informado';
     }
   };
 

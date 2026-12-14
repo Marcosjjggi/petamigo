@@ -62,7 +62,8 @@ function EditPetPopup({ pet, onClose, onPetUpdate }) {
                 }).filter(Boolean);
 
                 if (pathsToRemove.length > 0) {
-                    await supabase.storage.from('assets-db').remove(pathsToRemove);
+                    const { error: removeFilesError } = await supabase.storage.from('assets-db').remove(pathsToRemove);
+                    if (removeFilesError) throw removeFilesError;
                 }
 
                 const { error: deleteDbError } = await supabase
@@ -84,11 +85,12 @@ function EditPetPopup({ pet, onClose, onPetUpdate }) {
                     return { pet_id: pet.id, url: publicUrl, is_cover: false };
                 });
                 const photosToInsert = await Promise.all(photoUploadPromises);
-                await supabase.from("pet_photos").insert(photosToInsert);
+                const { error: insertPhotosError } = await supabase.from("pet_photos").insert(photosToInsert);
+                if (insertPhotosError) throw insertPhotosError;
             }
 
             // PASSO 3: ATUALIZAR DADOS DO ANIMAL
-            await supabase
+            const { error: updateError } = await supabase
                 .from('animals')
                 .update({
                     name: formData.name,
@@ -98,6 +100,7 @@ function EditPetPopup({ pet, onClose, onPetUpdate }) {
                     location: formData.location,
                 })
                 .eq('id', pet.id);
+            if (updateError) throw updateError;
 
             onPetUpdate();
             onClose();

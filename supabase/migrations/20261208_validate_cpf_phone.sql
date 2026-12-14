@@ -179,3 +179,27 @@ CREATE TRIGGER validate_missing_animal_phone
     BEFORE INSERT OR UPDATE ON public.missing_animals
     FOR EACH ROW
     EXECUTE FUNCTION public.trg_validate_missing_animal_phone();
+
+-- 6. Unicidade de CPF e telefone (impede cadastro duplicado)
+-- Os índices usam expressão com regexp_replace para comparar apenas os dígitos,
+-- mesmo que exista algum registro antigo salvo com máscara.
+-- Se a criação do índice falhar por duplicidade, localize os registros com:
+--   SELECT cpf, count(*) FROM public.user_profiles
+--     WHERE coalesce(cpf, '') <> '' GROUP BY cpf HAVING count(*) > 1;
+--   SELECT phone, count(*) FROM public.user_profiles
+--     WHERE coalesce(phone, '') <> '' GROUP BY phone HAVING count(*) > 1;
+--   SELECT phone, count(*) FROM public.ong_profiles
+--     WHERE coalesce(phone, '') <> '' GROUP BY phone HAVING count(*) > 1;
+-- Corrija os duplicados e rode este script de novo.
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_user_profiles_cpf_digits
+    ON public.user_profiles ((regexp_replace(coalesce(cpf, ''), '\D', '', 'g')))
+    WHERE coalesce(cpf, '') <> '';
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_user_profiles_phone_digits
+    ON public.user_profiles ((regexp_replace(coalesce(phone, ''), '\D', '', 'g')))
+    WHERE coalesce(phone, '') <> '';
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_ong_profiles_phone_digits
+    ON public.ong_profiles ((regexp_replace(coalesce(phone, ''), '\D', '', 'g')))
+    WHERE coalesce(phone, '') <> '';

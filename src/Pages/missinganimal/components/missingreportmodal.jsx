@@ -2,10 +2,10 @@ import React, { useState } from 'react';
 import { supabase } from '../../../supabaseClient';
 import { useAuth } from '@/context/AuthContext';
 import { v4 as uuidv4 } from 'uuid';
-import jsPDF from 'jspdf';
-import html2canvas from 'html2canvas';
 import { FaUpload } from 'react-icons/fa';
 import { formatPhone, validatePhone } from '@/utils/validators';
+import { focusField } from '@/utils/formFeedback';
+import FormAlert from '@/Components/FormAlert';
 
 function MissingReportModal({ onClose, onSuccess }) {
     const { user } = useAuth();
@@ -27,7 +27,6 @@ function MissingReportModal({ onClose, onSuccess }) {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
     const [phoneError, setPhoneError] = useState('');
-    const primaryColor = '#26cc6b';
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -62,19 +61,19 @@ function MissingReportModal({ onClose, onSuccess }) {
         }
     };
 
-    const generateAndDownloadPdf = async (reportData, photoUrl) => {
-        // ... (sua função de gerar PDF permanece a mesma)
-    };
+    // Geração do cartaz em PDF: ainda não implementada.
+    const generateAndDownloadPdf = async () => {};
 
     const handleSubmit = async (e) => {
         e.preventDefault();
         if (!user) { setError("Você precisa estar logado para reportar."); return; }
-        if (!selectedFile) { setError("Por favor, adicione uma foto."); return; }
+        if (!selectedFile) { setError("Por favor, adicione uma foto do animal."); return; }
 
         const phoneCheck = validatePhone(formData.contact_phone);
         if (!phoneCheck.valid) {
             setPhoneError(phoneCheck.error);
             setError(phoneCheck.error);
+            focusField('contact_phone');
             return;
         }
         
@@ -99,8 +98,11 @@ function MissingReportModal({ onClose, onSuccess }) {
             // --- PASSO 2: UPLOAD DA FOTO ---
             const fileExtension = selectedFile.name.split('.').pop();
             const filePath = `missing/${user.id}/${uuidv4()}.${fileExtension}`;
-            await supabase.storage.from('assets-db').upload(filePath, selectedFile);
+            const { error: uploadError } = await supabase.storage.from('assets-db').upload(filePath, selectedFile);
+            if (uploadError) throw uploadError;
+
             const { data: { publicUrl } } = supabase.storage.from('assets-db').getPublicUrl(filePath);
+            if (!publicUrl) throw new Error('Não foi possível obter o link da foto enviada.');
 
             // --- PASSO 3: INSERIR NO BANCO (telefone sanitizado, apenas dígitos) ---
             const reportData = { 
@@ -135,6 +137,7 @@ function MissingReportModal({ onClose, onSuccess }) {
                 <button className="close-button" onClick={onClose}>&times;</button>
                 <h2 className="notranslate" translate="no">Reportar Pet Perdido</h2>
                 <form onSubmit={handleSubmit} className="missing-report-form">
+                    <FormAlert message={error} />
                     <div className="form-column">
                         <label htmlFor="pet_name" className="notranslate" translate="no">Nome do Pet *</label>
                         <input id="pet_name" name="pet_name" value={formData.pet_name} onChange={handleChange} required className="notranslate" translate="no" />
@@ -196,8 +199,6 @@ function MissingReportModal({ onClose, onSuccess }) {
                         <label htmlFor="reward" className="notranslate" translate="no">Recompensa (Opcional)</label>
                         <input id="reward" name="reward" value={formData.reward} onChange={handleChange} placeholder="Ex: R$ 100,00" className="notranslate" translate="no" />
                     </div>
-                    
-                    {error && <p className="error-message">{error}</p>}
 
                     <button type="submit" className="submit-report-button notranslate" translate="no" disabled={loading}>
                         {loading ? 'Enviando...' : 'Reportar e Gerar Cartaz'}

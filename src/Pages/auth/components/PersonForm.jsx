@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { FaArrowLeft } from "react-icons/fa";
 import { RiEyeFill, RiEyeOffFill } from "react-icons/ri";
 import { formatCPF, validateCPF } from '@/utils/validators';
+import FormAlert from '@/Components/FormAlert';
+import { focusField } from '@/utils/formFeedback';
 
 function PersonForm({ nextStep, prevStep, updateFormData, formData }) {
     const [personData, setPersonData] = useState({
@@ -45,17 +47,21 @@ function PersonForm({ nextStep, prevStep, updateFormData, formData }) {
         setFormError('');
 
         if (personData.password !== personData.confirm_password) {
-            setFormError("As senhas não coincidem.");
+            setFormError("As senhas não coincidem. Confira os dois campos de senha.");
+            focusField('confirm_password');
             return;
         }
         if (personData.password.length < 6) {
             setFormError("A senha precisa ter no mínimo 6 caracteres.");
+            focusField('password');
             return;
         }
 
         const cpfCheck = validateCPF(personData.cpf);
         if (!cpfCheck.valid) {
             setCpfError(cpfCheck.error);
+            setFormError(cpfCheck.error);
+            focusField('cpf');
             return;
         }
 
@@ -73,6 +79,7 @@ function PersonForm({ nextStep, prevStep, updateFormData, formData }) {
             <h1>Sobre Você</h1>
             <p className="form-subtitle">Primeiro, seus dados pessoais e credenciais.</p>
             <form onSubmit={handleNext} className="profile-form">
+                <FormAlert message={formError} />
                 <input type="text" name="full_name" className="form-input" placeholder="Nome Completo" value={personData.full_name} onChange={handleChange} required />
                 <input type="text" name="display_name" className="form-input" placeholder="Nome de Exibição (apelido)" value={personData.display_name} onChange={handleChange} required />
                 <input type="email" name="email" className="form-input" placeholder="Seu melhor e-mail" value={personData.email} onChange={handleChange} required />
@@ -121,7 +128,6 @@ function PersonForm({ nextStep, prevStep, updateFormData, formData }) {
                     <input type="date" name="birth_date" className="form-input" value={personData.birth_date} onChange={handleChange} required />   
                 </div>
                 {cpfError && <p className="field-error-message" role="alert">{cpfError}</p>}
-                {formError && <p className="field-error-message" role="alert">{formError}</p>}
 
                 <div className="form-navigation">
                     <button type="button" onClick={prevStep} className="prev-button"><FaArrowLeft /></button>

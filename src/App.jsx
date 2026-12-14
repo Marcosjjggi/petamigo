@@ -12,7 +12,6 @@ import BadRequest from "./Pages/badRequest/error.jsx";
 import PetPage from "./Pages/pet-page/PetPage.jsx";
 import CadastroAnimal from "./Pages/CadastroAnimal/CadastroAnimal.jsx";
 import MissingAnimalPage from './Pages/missinganimal/missinganimal.jsx';
-import Dashboard from "./Pages/dashboard/dashboard.jsx";
 import Settings from "./Pages/settingsPage/settings.jsx";
 import AdminPanel from "./Pages/AdminPanel/AdminPanel.jsx"
 import CommunityPage from "./Pages/Comunidade/CommunityPage.jsx";
@@ -41,15 +40,15 @@ function App() {
         <Route path="/categoria" element={<FiltroAnimal />} />
         <Route path="/categories" element={<FiltroAnimal />} />
         <Route path="/pet/:petId" element={<PetPage />} />
-        <Route path="/profile" element={<Profile />} />
+        <Route path="/profile" element={<ProtectedRoute> <Profile /> </ProtectedRoute>} />
         <Route path="/profile/:userId" element={<Profile />} />
-        <Route path="/cadastro-animal" element={<CadastroAnimal />} />
+        <Route path="/cadastro-animal" element={<ProtectedRoute> <CadastroAnimal /> </ProtectedRoute>} />
         <Route path="/missinganimal" element={<MissingAnimalPage />} />
-        <Route path="/settings" element={<Settings />} />
+        <Route path="/settings" element={<ProtectedRoute> <Settings /> </ProtectedRoute>} />
         <Route path="/panel" element={<AdminRoute> <AdminPanel /> </AdminRoute>}/>
         <Route path="/community" element={<CommunityPage />} />
         <Route path="/match" element={<MatchPage />} />
-        <Route path="/ong-dashboard" element={<OngDashboard />} />
+        <Route path="/ong-dashboard" element={<ProtectedRoute allowedUserType="ONG"> <OngDashboard /> </ProtectedRoute>} />
         <Route path="/animal/:id" element={<AnimalDetails />} />
 
       </Route>

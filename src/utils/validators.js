@@ -172,3 +172,64 @@ export function buildWhatsAppNumber(value) {
     if (digits.length <= 11) return `55${digits}`;
     return digits;
 }
+
+/**
+ * Aplica máscara de CNPJ no padrão 00.000.000/0000-00 e limita a no máximo 14 dígitos.
+ * @param {string} value
+ * @returns {string}
+ */
+export function formatCNPJ(value) {
+    const digits = onlyDigits(value).slice(0, 14);
+
+    if (digits.length <= 2) return digits;
+    if (digits.length <= 5) return `${digits.slice(0, 2)}.${digits.slice(2)}`;
+    if (digits.length <= 8) return `${digits.slice(0, 2)}.${digits.slice(2, 5)}.${digits.slice(5)}`;
+    if (digits.length <= 12) {
+        return `${digits.slice(0, 2)}.${digits.slice(2, 5)}.${digits.slice(5, 8)}/${digits.slice(8)}`;
+    }
+
+    return `${digits.slice(0, 2)}.${digits.slice(2, 5)}.${digits.slice(5, 8)}/${digits.slice(8, 12)}-${digits.slice(12)}`;
+}
+
+/**
+ * Valida CNPJ com verificação de 14 dígitos, bloqueio de sequências repetidas
+ * e cálculo matemático dos dois dígitos verificadores.
+ * @param {string} value
+ * @returns {{ valid: boolean, digits: string, error: string }}
+ */
+export function validateCNPJ(value) {
+    const digits = onlyDigits(value);
+
+    if (!digits) {
+        return { valid: false, digits: '', error: 'Informe o CNPJ da ONG.' };
+    }
+
+    if (digits.length !== 14) {
+        return { valid: false, digits, error: 'O CNPJ deve conter exatamente 14 dígitos.' };
+    }
+
+    if (/^(\d)\1{13}$/.test(digits)) {
+        return { valid: false, digits, error: 'CNPJ inválido. Não use todos os dígitos iguais.' };
+    }
+
+    const calcDigit = (baseDigits, weights) => {
+        const sum = weights.reduce((acc, weight, idx) => acc + Number(baseDigits[idx]) * weight, 0);
+        const remainder = sum % 11;
+        return remainder < 2 ? 0 : 11 - remainder;
+    };
+
+    const firstWeights = [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
+    const firstCheck = calcDigit(digits, firstWeights);
+    if (firstCheck !== Number(digits[12])) {
+        return { valid: false, digits, error: 'CNPJ inválido. Verifique os números digitados.' };
+    }
+
+    const secondWeights = [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
+    const secondCheck = calcDigit(digits, secondWeights);
+    if (secondCheck !== Number(digits[13])) {
+        return { valid: false, digits, error: 'CNPJ inválido. Verifique os números digitados.' };
+    }
+
+    return { valid: true, digits, error: '' };
+}
+

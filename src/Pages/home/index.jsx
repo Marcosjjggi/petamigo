@@ -12,7 +12,6 @@ function Home() {
     const [searchTerm, setSearchTerm] = useState('');
     const [animais, setAnimais] = useState([]);
     const [loading, setLoading] = useState(true); // Começa como true
-    const [isSidebarOpen, setIsSidebarOpen] = useState(false);
     const [selectedCategory, setSelectedCategory] = useState(null);
 
     // Exclui um animal do banco e remove do estado local imediatamente
@@ -23,13 +22,33 @@ function Home() {
         if (!confirmed) return;
 
         try {
-            // 1. Tenta deletar as fotos vinculadas — falhas são silenciosas (apenas logadas)
-            //    para não bloquear a exclusão do animal principal.
+            // 1. Deleta os arquivos físicos das fotos no Storage (mesmo padrão da OngAnimalsTable)
+            try {
+                const { data: files, error: listError } = await supabase.storage
+                    .from('assets-db')
+                    .list(`animais/${animalId}`);
+
+                if (listError) {
+                    console.warn('Aviso ao listar fotos no Storage:', listError.message);
+                }
+
+                if (files && files.length > 0) {
+                    const filePaths = files.map(file => `animais/${animalId}/${file.name}`);
+                    const { error: removeError } = await supabase.storage.from('assets-db').remove(filePaths);
+                    if (removeError) {
+                        console.warn('Aviso ao remover fotos do Storage (continuando):', removeError.message);
+                    }
+                }
+            } catch (storageErr) {
+                console.warn('Aviso: exceção ao remover fotos do Storage (continuando):', storageErr);
+            }
+
+            // 2. Deleta os registros das fotos na tabela 'pet_photos'
             try {
                 const { error: photoError } = await supabase
                     .from('pet_photos')
                     .delete()
-                    .eq('animal_id', animalId);
+                    .eq('pet_id', animalId);
 
                 if (photoError) {
                     console.warn('Aviso: não foi possível deletar fotos do pet (continuando):', photoError.message);
@@ -38,7 +57,7 @@ function Home() {
                 console.warn('Aviso: exceção ao deletar fotos (continuando):', photoErr);
             }
 
-            // 2. Deleta o animal — este passo é obrigatório
+            // 3. Deleta o animal — este passo é obrigatório
             const { error: animalError } = await supabase
                 .from('animals')
                 .delete()
@@ -50,7 +69,7 @@ function Home() {
                 return;
             }
 
-            // 3. Remove do estado local — sem reload de página
+            // 4. Remove do estado local — sem reload de página
             setAnimais(prev => prev.filter(a => a.id !== animalId));
 
         } catch (err) {
@@ -137,7 +156,6 @@ function Home() {
             <Top 
                 searchTerm={searchTerm} 
                 setSearchTerm={setSearchTerm} 
-                onOpenSidebar={() => setIsSidebarOpen(true)} 
             />
             <Carousel />
             <Categories selectedCategory={selectedCategory} setSelectedCategory={setSelectedCategory} />

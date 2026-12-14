@@ -3,6 +3,8 @@ import { supabase } from '../../../supabaseClient';
 import { useAuth } from '@/context/AuthContext';
 import { v4 as uuidv4 } from 'uuid';
 import { formatPhone, normalizePhoneInput, validatePhone } from '@/utils/validators';
+import { friendlyDbError, focusField } from '@/utils/formFeedback';
+import FormAlert from '@/Components/FormAlert';
 
 function EditProfilePopup({ profile, onClose, onProfileUpdate }) {
     const { user } = useAuth();
@@ -98,6 +100,8 @@ function EditProfilePopup({ profile, onClose, onProfileUpdate }) {
         const phoneCheck = validatePhone(formData.phone);
         if (!phoneCheck.valid) {
             setPhoneError(phoneCheck.error);
+            setError(phoneCheck.error);
+            focusField('phone');
             return;
         }
 
@@ -127,7 +131,7 @@ function EditProfilePopup({ profile, onClose, onProfileUpdate }) {
             onClose(); // Fecha o popup
 
         } catch (err) {
-            setError(err.message);
+            setError(friendlyDbError(err.message));
             console.error("Erro ao atualizar perfil:", err);
         } finally {
             setLoading(false);
@@ -140,6 +144,7 @@ function EditProfilePopup({ profile, onClose, onProfileUpdate }) {
                 <button className="popup-close-btn" onClick={onClose}>&times;</button>
                 <h2>Editar Perfil</h2>
                 <form onSubmit={handleSubmit} className="edit-profile-form">
+                    <FormAlert message={error} />
                     {profile.user_type === 'PESSOA' ? (
                         <>
                             <label>Nome de Exibição</label>
@@ -188,8 +193,6 @@ function EditProfilePopup({ profile, onClose, onProfileUpdate }) {
                     {bannerPreview && <img src={bannerPreview} alt="Preview do Banner" className="image-preview banner-preview" />}
                     <input type="file" onChange={handleBannerChange} accept="image/*" />
 
-                    {error && <p className="error-message" role="alert" style={{ color: '#e53e3e' }}>{error}</p>}
-                    
                     <div className="popup-actions">
                         <button type="button" className="secondary-button" onClick={onClose}>Cancelar</button>
                         <button type="submit" className="primary-button" disabled={loading}>

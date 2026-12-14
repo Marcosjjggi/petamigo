@@ -38,12 +38,6 @@ function PetDetails({ pet, isOwner, onEditClick }) {
         window.open(whatsappUrl, '_blank');
     };
 
-    const handleEdit = () => {
-        // No futuro, isso pode abrir um popup de edição.
-        console.log("Abrir popup de edição para o pet:", pet.id);
-        alert("Funcionalidade de edição a ser implementada!");
-    };
-
     const handleDelete = async () => {
         // Pede confirmação antes de deletar
         if (window.confirm(`Tem certeza que deseja excluir o perfil de ${pet.name}? Esta ação não pode ser desfeita.`)) {

@@ -1,7 +1,8 @@
 import React, { useState } from "react";
 import "./auth.css";
 import { supabase } from '../../supabaseClient';
-import { onlyDigits, validateCPF, validatePhone } from '@/utils/validators';
+import { onlyDigits, validateCPF, validateCNPJ, validatePhone } from '@/utils/validators';
+import { friendlyDbError } from '@/utils/formFeedback';
 import LoginForm from "./components/LoginForm.jsx";
 import SelectUserType from "./components/SelectUserType.jsx";
 import PersonForm from "./components/PersonForm.jsx";
@@ -30,6 +31,7 @@ function Auth() {
         phone: '',
         cep: '',
         street: '',
+        neighborhood: '',
         city: '',
         state: ''
     });
@@ -59,6 +61,12 @@ function Auth() {
                 setError(cpfCheck.error);
                 return;
             }
+        } else if (finalData.user_type === 'ONG') {
+            const cnpjCheck = validateCNPJ(finalData.cnpj);
+            if (!cnpjCheck.valid) {
+                setError(cnpjCheck.error);
+                return;
+            }
         }
 
         const phoneCheck = validatePhone(finalData.phone);
@@ -76,11 +84,12 @@ function Auth() {
             cpf: finalData.user_type === 'PESSOA' ? onlyDigits(finalData.cpf) : '',
             birth_date: finalData.birth_date,
             ong_name: finalData.ong_name,
-            cnpj: finalData.cnpj,
+            cnpj: finalData.user_type === 'ONG' ? onlyDigits(finalData.cnpj) : '',
             responsible_name: finalData.responsible_name,
             phone: onlyDigits(finalData.phone),
-            cep: finalData.cep,
+            cep: onlyDigits(finalData.cep),
             street: finalData.street,
+            neighborhood: finalData.neighborhood,
             city: finalData.city,
             state: finalData.state
         };
@@ -96,7 +105,7 @@ function Auth() {
         setLoading(false);
     
         if (signUpError) {
-            setError(signUpError.message);
+            setError(friendlyDbError(signUpError.message));
         } else if (data.user) {
             nextStep();
         } else {

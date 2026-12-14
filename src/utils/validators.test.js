@@ -7,6 +7,8 @@ import {
     normalizePhoneInput,
     validatePhone,
     buildWhatsAppNumber,
+    formatCNPJ,
+    validateCNPJ,
 } from './validators';
 
 describe('onlyDigits', () => {
@@ -52,6 +54,31 @@ describe('formatCPF e validateCPF', () => {
         expect(validateCPF('1234567890').valid).toBe(false);
         expect(validateCPF('123456789012').valid).toBe(false);
         expect(validateCPF('').valid).toBe(false);
+    });
+});
+
+describe('formatCNPJ e validateCNPJ', () => {
+    it('aplica máscara 00.000.000/0000-00 e trava em no máximo 14 dígitos', () => {
+        expect(formatCNPJ('11222333000181')).toBe('11.222.333/0001-81');
+        expect(formatCNPJ('112223330001819999')).toBe('11.222.333/0001-81');
+        expect(formatCNPJ('1122')).toBe('11.22');
+    });
+
+    it('aceita CNPJ válido com ou sem máscara', () => {
+        const resMasked = validateCNPJ('11.222.333/0001-81');
+        expect(resMasked.valid).toBe(true);
+        expect(resMasked.digits).toBe('11222333000181');
+
+        const resRaw = validateCNPJ('11222333000181');
+        expect(resRaw.valid).toBe(true);
+    });
+
+    it('rejeita CNPJ repetido, com dígitos errados ou tamanho incorreto', () => {
+        expect(validateCNPJ('11.111.111/1111-11').valid).toBe(false);
+        expect(validateCNPJ('11.222.333/0001-82').valid).toBe(false);
+        expect(validateCNPJ('1122233300018').valid).toBe(false);
+        expect(validateCNPJ('112223330001811').valid).toBe(false);
+        expect(validateCNPJ('').valid).toBe(false);
     });
 });
 

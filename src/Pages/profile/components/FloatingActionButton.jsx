@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { FaPlus, FaCamera, FaDog } from "react-icons/fa";
+import { FaPlus, FaDog } from "react-icons/fa";
 import { MdOutlinePets } from "react-icons/md";
 
 function FloatingActionButton({ isOwnProfile }) {
@@ -15,6 +15,10 @@ function FloatingActionButton({ isOwnProfile }) {
     navigate("/cadastro-animal");
   };
 
+  const handleReportarPerdido = () => {
+    navigate("/missinganimal");
+  };
+
   if (!isOwnProfile) {
     return null;
   }
@@ -24,13 +28,14 @@ function FloatingActionButton({ isOwnProfile }) {
       {/* Wrapper para posicionamento */}
       <div className="fab-wrapper">
         <div className={`fab-actions ${isOpen ? "open" : ""}`}>
-          <button className="fab-action-btn">
-            <FaCamera />
-          </button>
-          <button className="fab-action-btn">
+          <button
+            className="fab-action-btn"
+            onClick={handleReportarPerdido}
+            title="Reportar pet perdido"
+          >
             <FaDog />
           </button>
-          <button className="fab-action-btn" onClick={handleCadastroAnimal}>
+          <button className="fab-action-btn" onClick={handleCadastroAnimal} title="Cadastrar animal">
             <MdOutlinePets />
           </button>
         </div>

@@ -24,28 +24,42 @@ export function AuthProvider({ children }) {
     useEffect(() => {
         // Esta função agora lida com TUDO: carregamento inicial e mudanças de estado
         const setupAuthListener = async () => {
-            // 1. Pega a sessão inicial. ESSENCIAL para o refresh da página.
-            const { data: { session } } = await supabase.auth.getSession();
-            const initialUser = session?.user;
-            
-            if (initialUser) {
-                setUser(initialUser);
-                const initialProfile = await fetchProfile(initialUser.id);
-                setProfile(initialProfile);
+            try {
+                // 1. Pega a sessão inicial. ESSENCIAL para o refresh da página.
+                const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+                if (sessionError) {
+                    console.error('Erro ao obter sessão inicial:', sessionError);
+                }
+
+                const initialUser = session?.user ?? null;
+                if (initialUser) {
+                    setUser(initialUser);
+                    const initialProfile = await fetchProfile(initialUser.id);
+                    setProfile(initialProfile);
+                }
+            } catch (err) {
+                console.error('Erro ao inicializar autenticação:', err);
+                setUser(null);
+                setProfile(null);
+            } finally {
+                // 2. Garante que o loading sempre finalize mesmo em falha de rede.
+                setLoading(false);
             }
-            
-            // 2. Só depois de verificar a sessão inicial, finalizamos o loading.
-            setLoading(false);
 
             // 3. Agora, escutamos por MUDANÇAS (login/logout) que aconteçam DEPOIS.
             const { data: { subscription } } = supabase.auth.onAuthStateChange(
                 async (_event, session) => {
-                    const currentUser = session?.user;
-                    setUser(currentUser ?? null);
+                    const currentUser = session?.user ?? null;
+                    setUser(currentUser);
                     
                     if (currentUser) {
-                        const profileData = await fetchProfile(currentUser.id);
-                        setProfile(profileData);
+                        try {
+                            const profileData = await fetchProfile(currentUser.id);
+                            setProfile(profileData);
+                        } catch (profileErr) {
+                            console.error('Erro ao carregar perfil após mudança de autenticação:', profileErr);
+                            setProfile(null);
+                        }
                     } else {
                         setProfile(null);
                     }
@@ -80,6 +94,7 @@ export function AuthProvider({ children }) {
     );
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useAuth() {
     return useContext(AuthContext);
 }
