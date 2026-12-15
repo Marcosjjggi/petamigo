@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useNavigate } from 'react-router-dom';
 import { supabase } from '@/supabaseClient';
+import { useAuth } from '@/context/AuthContext';
+import { deleteAnimalWithPhotos } from '@/utils/deleteAnimal';
 import { 
   FaMapMarkerAlt, 
   FaPaw, 
@@ -9,7 +11,8 @@ import {
   FaTag, 
   FaWhatsapp, 
   FaArrowLeft, 
-  FaHeartBroken 
+  FaHeartBroken,
+  FaTrash
 } from 'react-icons/fa';
 import { buildWhatsAppNumber } from '@/utils/validators';
 import FormAlert from '@/Components/FormAlert';
@@ -25,12 +28,15 @@ const MOCK_NAMES = {
 
 function AnimalDetails() {
   const { id } = useParams();
+  const navigate = useNavigate();
+  const { user } = useAuth();
   
   const [pet, setPet] = useState(null);
   const [owner, setOwner] = useState(null); // { profile, type } do responsável real
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [adoptError, setAdoptError] = useState('');
+  const [isDeleting, setIsDeleting] = useState(false);
   
   // Estado para controlar a imagem principal em destaque
   const [featuredPhoto, setFeaturedPhoto] = useState('');
@@ -204,6 +210,31 @@ function AnimalDetails() {
     window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
   };
 
+  // Exclui o anúncio (somente para o responsável): fotos no Storage, pet_photos e animals
+  const handleDeleteAnimal = async () => {
+    if (!pet || isDeleting) return;
+
+    const confirmed = window.confirm(
+      `Tem certeza que deseja cancelar/excluir o anúncio de "${pet.name}"? Esta ação não pode ser desfeita.`
+    );
+    if (!confirmed) return;
+
+    setIsDeleting(true);
+    try {
+      const { error: animalError } = await deleteAnimalWithPhotos(pet.id);
+      if (animalError) {
+        setAdoptError('Erro ao excluir o anúncio. Verifique suas permissões.');
+        return;
+      }
+      navigate('/home');
+    } catch (err) {
+      console.error('Erro inesperado ao excluir o anúncio:', err);
+      setAdoptError('Ocorreu um erro inesperado. Tente novamente.');
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
   if (loading) {
     return (
       <div className="pet-details-loading">
@@ -242,6 +273,7 @@ function AnimalDetails() {
   const ownerWhatsapp = buildWhatsAppNumber(pet.contact_phone || ownerProfile?.phone || '');
   const isAdopted = pet.status === 'adopted';
   const contactUnavailable = !isAdopted && !ownerWhatsapp;
+  const isPetOwner = Boolean(user?.id && pet.owner_id && user.id === pet.owner_id);
 
   return (
     <div className="pet-details-layout">
@@ -373,6 +405,19 @@ function AnimalDetails() {
             <>Iniciar Processo de Adoção <FaWhatsapp /></>
           )}
         </button>
+
+        {/* Botão de Cancelar / Excluir Anúncio — sempre visível para o responsável */}
+        {isPetOwner && (
+          <button
+            type="button"
+            onClick={handleDeleteAnimal}
+            disabled={isDeleting}
+            className="btn-delete-adoption"
+          >
+            <FaTrash />
+            {isDeleting ? 'Excluindo...' : 'Cancelar / Excluir Anúncio'}
+          </button>
+        )}
       </section>
     </div>
   );

@@ -298,6 +298,34 @@
   transform: none;
 }
 
+/* Botão de Cancelar / Excluir Anúncio (visível no mobile e no desktop) */
+.btn-delete-adoption {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 2px solid #e53e3e;
+  background: transparent;
+  color: #e53e3e;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.btn-delete-adoption:hover {
+  background: #e53e3e;
+  color: #fff;
+}
+
+.btn-delete-adoption:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 /* Loading e Erros */
 .pet-details-loading {
   display: flex;

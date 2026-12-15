@@ -1,12 +1,15 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { supabase } from '../../../supabaseClient'; // Importe o Supabase
+import { FaTrash } from 'react-icons/fa';
+import { deleteAnimalWithPhotos } from '@/utils/deleteAnimal';
 import { buildWhatsAppNumber } from '@/utils/validators';
 import FormAlert from '@/Components/FormAlert';
 
 // Recebe a prop 'isOwner' do componente pai (PetPage.jsx)
 function PetDetails({ pet, isOwner, onEditClick }) {
     const navigate = useNavigate();
+    const [isDeleting, setIsDeleting] = useState(false);
+    const [deleteError, setDeleteError] = useState('');
     const ownerData = pet.owners;
 
     // Se por algum motivo não houver dados do dono, exibe um erro
@@ -36,36 +39,27 @@ function PetDetails({ pet, isOwner, onEditClick }) {
     };
 
     const handleDelete = async () => {
-        // Pede confirmação antes de deletar
-        if (window.confirm(`Tem certeza que deseja excluir o perfil de ${pet.name}? Esta ação não pode ser desfeita.`)) {
-            try {
-                // Deleta primeiro as fotos associadas no Storage (opcional, mas recomendado)
-                const { data: files, error: listError } = await supabase.storage
-                    .from('assets-db')
-                    .list(`animais/${pet.id}`);
+        if (!isOwner || isDeleting) return;
 
-                if (listError) throw listError;
+        const confirmed = window.confirm(
+            `Tem certeza que deseja cancelar/excluir o anúncio de ${pet.name}? Esta ação não pode ser desfeita.`
+        );
+        if (!confirmed) return;
 
-                if (files && files.length > 0) {
-                    const filePaths = files.map(file => `animais/${pet.id}/${file.name}`);
-                    await supabase.storage.from('assets-db').remove(filePaths);
-                }
-
-                // A exclusão em 'animals' irá apagar em cascata os registros de 'pet_photos' no banco de dados.
-                const { error: animalError } = await supabase
-                    .from('animals')
-                    .delete()
-                    .eq('id', pet.id);
-                
-                if (animalError) throw animalError;
-                
-                alert(`${pet.name} foi removido com sucesso.`);
-                navigate('/home'); // Redireciona para a home após deletar
-
-            } catch (error) {
-                console.error("Erro ao deletar o animal:", error);
-                alert(`Erro ao deletar: ${error.message}`);
+        setIsDeleting(true);
+        setDeleteError('');
+        try {
+            const { error: animalError } = await deleteAnimalWithPhotos(pet.id);
+            if (animalError) {
+                setDeleteError('Erro ao excluir o anúncio. Verifique suas permissões.');
+                return;
             }
+            navigate('/home'); // Redireciona para a home após deletar
+        } catch (error) {
+            console.error("Erro ao deletar o animal:", error);
+            setDeleteError('Ocorreu um erro inesperado. Tente novamente.');
+        } finally {
+            setIsDeleting(false);
         }
     };
 
@@ -92,15 +86,21 @@ function PetDetails({ pet, isOwner, onEditClick }) {
             </div>
             <div className="pet-actions">
                 {isOwner ? (
-                    <div className="owner-actions">
-                        {/* 2. O botão agora chama a função recebida do pai */}
-                        <button className="action-button secondary" onClick={onEditClick}>
-                            Editar
-                        </button>
-                        <button className="action-button danger" onClick={handleDelete}>
-                            Excluir
-                        </button>
-                    </div>
+                    <>
+                        {deleteError && <FormAlert message={deleteError} />}
+                        <div className="owner-actions">
+                            <button className="action-button secondary" onClick={onEditClick}>
+                                Editar
+                            </button>
+                            <button
+                                className="action-button danger"
+                                onClick={handleDelete}
+                                disabled={isDeleting}
+                            >
+                                <FaTrash /> {isDeleting ? 'Excluindo...' : 'Cancelar / Excluir Anúncio'}
+                            </button>
+                        </div>
+                    </>
                 ) : (
                     <>
                         {!whatsappNumber && (

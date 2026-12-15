@@ -373,6 +373,26 @@
     opacity: 1;
 }
 
+/* No mobile/touch o botão de remover foto fica sempre visível */
+@media screen and (max-width: 768px), (hover: none) {
+    .delete-photo-btn {
+        opacity: 1;
+        width: 28px;
+        height: 28px;
+    }
+
+    .owner-actions {
+        flex-direction: column;
+    }
+
+    .action-button.danger {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+}
+
 img.marked-for-deletion {
     opacity: 0.4;
     border: 2px solid #e53e3e;

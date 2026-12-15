@@ -6,6 +6,7 @@ import Catalog from "./components/catalog.jsx";
 import Categories from "./components/categories.jsx";
 import { supabase } from "../../supabaseClient";
 import { useAuth } from "@/context/AuthContext";
+import { deleteAnimalWithPhotos } from "@/utils/deleteAnimal";
 
 function Home() {
     const { profile } = useAuth();
@@ -22,54 +23,14 @@ function Home() {
         if (!confirmed) return;
 
         try {
-            // 1. Deleta os arquivos físicos das fotos no Storage (mesmo padrão da OngAnimalsTable)
-            try {
-                const { data: files, error: listError } = await supabase.storage
-                    .from('assets-db')
-                    .list(`animais/${animalId}`);
-
-                if (listError) {
-                    console.warn('Aviso ao listar fotos no Storage:', listError.message);
-                }
-
-                if (files && files.length > 0) {
-                    const filePaths = files.map(file => `animais/${animalId}/${file.name}`);
-                    const { error: removeError } = await supabase.storage.from('assets-db').remove(filePaths);
-                    if (removeError) {
-                        console.warn('Aviso ao remover fotos do Storage (continuando):', removeError.message);
-                    }
-                }
-            } catch (storageErr) {
-                console.warn('Aviso: exceção ao remover fotos do Storage (continuando):', storageErr);
-            }
-
-            // 2. Deleta os registros das fotos na tabela 'pet_photos'
-            try {
-                const { error: photoError } = await supabase
-                    .from('pet_photos')
-                    .delete()
-                    .eq('pet_id', animalId);
-
-                if (photoError) {
-                    console.warn('Aviso: não foi possível deletar fotos do pet (continuando):', photoError.message);
-                }
-            } catch (photoErr) {
-                console.warn('Aviso: exceção ao deletar fotos (continuando):', photoErr);
-            }
-
-            // 3. Deleta o animal — este passo é obrigatório
-            const { error: animalError } = await supabase
-                .from('animals')
-                .delete()
-                .eq('id', animalId);
+            const { error: animalError } = await deleteAnimalWithPhotos(animalId);
 
             if (animalError) {
-                console.error('Erro ao deletar animal:', animalError);
                 alert('Erro ao excluir o pet. Verifique suas permissões.');
                 return;
             }
 
-            // 4. Remove do estado local — sem reload de página
+            // Remove do estado local — sem reload de página
             setAnimais(prev => prev.filter(a => a.id !== animalId));
 
         } catch (err) {
