@@ -8,7 +8,9 @@
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test": "vitest"
+    "test": "vitest",
+    "deploy": "vercel --prod --yes"
+
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.50.0",

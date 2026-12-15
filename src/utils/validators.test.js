@@ -117,5 +117,8 @@ describe('formatPhone, normalizePhoneInput e validatePhone', () => {
     it('gera número internacional para WhatsApp corretamente', () => {
         expect(buildWhatsAppNumber('(89) 99443-5239')).toBe('5589994435239');
         expect(buildWhatsAppNumber('5589994435239')).toBe('5589994435239');
+        expect(buildWhatsAppNumber('55 55 99999-9999')).toBe('5555999999999');
+        expect(buildWhatsAppNumber('')).toBe('');
+        expect(buildWhatsAppNumber(null)).toBe('');
     });
 });

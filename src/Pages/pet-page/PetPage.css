@@ -172,6 +172,15 @@
     opacity: 0.9;
 }
 
+.action-button:disabled {
+    background-color: var(--darkgray-background);
+    color: rgba(255, 255, 255, 0.75);
+    border-color: transparent;
+    cursor: not-allowed;
+    opacity: 1;
+    transform: none;
+}
+
 @media screen and (max-width: 768px) {
     .pet-page-container {
         grid-template-columns: 1fr;

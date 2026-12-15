@@ -20,10 +20,14 @@ function MissingList({ animals, loading }) {
                             animal={animal}
                             // Exemplo de ação: abrir um chat no WhatsApp com o dono
                             onInfoClick={(pet) => {
-                                const message = `Olá! Tenho informações sobre o desaparecimento de ${pet.pet_name}.`;
                                 const whatsappNumber = buildWhatsAppNumber(pet.contact_phone);
+                                if (!whatsappNumber) {
+                                    alert('O responsável por este animal não informou telefone de contato.');
+                                    return;
+                                }
+                                const message = `Olá! Tenho informações sobre o desaparecimento de ${pet.pet_name}.`;
                                 const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
-                                window.open(whatsappUrl, '_blank');
+                                window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
                             }}
                         />
                     ))}

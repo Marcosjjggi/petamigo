@@ -11,6 +11,8 @@ import {
   FaArrowLeft, 
   FaHeartBroken 
 } from 'react-icons/fa';
+import { buildWhatsAppNumber } from '@/utils/validators';
+import FormAlert from '@/Components/FormAlert';
 import './animalDetails.css';
 
 const MOCK_NAMES = {
@@ -25,8 +27,10 @@ function AnimalDetails() {
   const { id } = useParams();
   
   const [pet, setPet] = useState(null);
+  const [owner, setOwner] = useState(null); // { profile, type } do responsável real
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [adoptError, setAdoptError] = useState('');
   
   // Estado para controlar a imagem principal em destaque
   const [featuredPhoto, setFeaturedPhoto] = useState('');
@@ -53,7 +57,46 @@ function AnimalDetails() {
         .single();
 
       if (fetchError) throw fetchError;
-      
+
+      // Busca o perfil REAL do responsável pelo pet (nunca o usuário da sessão)
+      const ownerId = data.owner_id;
+      let ownerResult = null;
+
+      if (ownerId) {
+        const { data: personProfile } = await supabase
+          .from('user_profiles')
+          .select('id, phone, display_name, avatar_url')
+          .eq('id', ownerId)
+          .maybeSingle();
+
+        if (personProfile) {
+          ownerResult = { profile: personProfile, type: 'PESSOA' };
+        } else {
+          const { data: ongProfile } = await supabase
+            .from('ong_profiles')
+            .select('id, phone, ong_name, avatar_url')
+            .eq('id', ownerId)
+            .maybeSingle();
+
+          if (ongProfile) {
+            ownerResult = { profile: ongProfile, type: 'ONG' };
+          }
+        }
+      }
+
+      // Fallback: usa os dados já embutidos na consulta do animal
+      if (!ownerResult && data.owners) {
+        const embedded = data.owners.user_profiles || data.owners.ong_profiles;
+        if (embedded) {
+          ownerResult = {
+            profile: embedded,
+            type: data.owners.user_profiles ? 'PESSOA' : 'ONG'
+          };
+        }
+      }
+
+      setOwner(ownerResult);
+      setAdoptError('');
       setPet(data);
       
       // Define a foto de capa inicial em destaque
@@ -135,42 +178,30 @@ function AnimalDetails() {
     return `${years} ${years === 1 ? 'ano' : 'anos'} e ${remainingMonths} ${remainingMonths === 1 ? 'mês' : 'meses'}`;
   };
 
-  // Ação ao clicar no botão de adoção
+  // Ação ao clicar no botão de adoção (prioriza o telefone do animal; usa o do responsável como fallback)
   const handleStartAdoption = () => {
-    const ownerData = pet.owners;
-    if (!ownerData) {
-      alert("Responsável pelo pet não cadastrado.");
+    if (pet.status === 'adopted') return;
+
+    const contactPhone = pet.contact_phone || owner?.profile?.phone;
+    if (!contactPhone) {
+      setAdoptError(owner?.profile
+        ? "O responsável por este pet não informou telefone de contato."
+        : "Não foi possível encontrar os dados do responsável por este pet.");
       return;
     }
 
-    const profileData = ownerData.user_profiles || ownerData.ong_profiles;
-    if (!profileData) {
-      alert("Perfil do responsável não encontrado.");
+    const sanitizedPhone = buildWhatsAppNumber(contactPhone);
+    if (!sanitizedPhone) {
+      setAdoptError("O responsável por este pet não informou telefone de contato.");
       return;
     }
 
-    let phoneNumber = profileData.phone;
-    if (!phoneNumber) {
-      // Telefone de teste padrão real do desenvolvedor
-      phoneNumber = '5589994435239';
-    }
-
-    // Limpa o número de telefone mantendo apenas números
-    let sanitizedPhone = phoneNumber.replace(/\D/g, '');
-
-    // Adiciona o prefixo do país (55) se tiver apenas os dígitos locais com DDD
-    if (sanitizedPhone.length <= 11) {
-      sanitizedPhone = '55' + sanitizedPhone;
-    }
-    
-    // Mensagem padrão personalizada conforme especificado
-    const displayName = MOCK_NAMES[pet.id] || pet.name;
-    const message = `Olá! Tenho interesse em adotar o(a) ${displayName} que vi no Pet Amigo.`;
-    const encodedMessage = encodeURIComponent(message);
-    const whatsappUrl = `https://wa.me/${sanitizedPhone}?text=${encodedMessage}`;
+    setAdoptError('');
+    const message = `Olá! Tenho interesse em adotar o(a) ${pet.name} que vi no Pet Amigo.`;
+    const whatsappUrl = `https://wa.me/${sanitizedPhone}?text=${encodeURIComponent(message)}`;
 
     // Abre em nova janela
-    window.open(whatsappUrl, '_blank');
+    window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
   };
 
   if (loading) {
@@ -203,11 +234,14 @@ function AnimalDetails() {
   }
 
   const statusInfo = getStatusDetails(pet.status);
-  const ownerProfile = pet.owners?.user_profiles || pet.owners?.ong_profiles;
-  const ownerType = pet.owners?.user_profiles ? "Protetor Independente" : "ONG Parceira";
-  const ownerName = pet.owners?.user_profiles ? ownerProfile?.display_name : ownerProfile?.ong_name;
+  const ownerProfile = owner?.profile || null;
+  const ownerType = owner?.type === 'ONG' ? "ONG Parceira" : "Protetor Independente";
+  const ownerName = owner?.type === 'ONG' ? ownerProfile?.ong_name : ownerProfile?.display_name;
   const ownerAvatar = ownerProfile?.avatar_url || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&auto=format&fit=crop&q=60';
   const displayName = MOCK_NAMES[pet.id] || pet.name;
+  const ownerWhatsapp = buildWhatsAppNumber(pet.contact_phone || ownerProfile?.phone || '');
+  const isAdopted = pet.status === 'adopted';
+  const contactUnavailable = !isAdopted && !ownerWhatsapp;
 
   return (
     <div className="pet-details-layout">
@@ -319,14 +353,22 @@ function AnimalDetails() {
           </div>
         )}
 
+        {/* Aviso de contato indisponível */}
+        {contactUnavailable && (
+          <FormAlert message="O responsável por este pet não informou telefone de contato. Entre em contato pelo perfil dele(a) ou tente novamente mais tarde." />
+        )}
+        {adoptError && <FormAlert message={adoptError} />}
+
         {/* Botão de Ação Principal */}
         <button
           onClick={handleStartAdoption}
-          disabled={pet.status === 'adopted'}
+          disabled={isAdopted || contactUnavailable}
           className="btn-adopt-action"
         >
-          {pet.status === 'adopted' ? (
+          {isAdopted ? (
             <>Este pet já foi adotado! 🎉</>
+          ) : contactUnavailable ? (
+            <>Contato indisponível</>
           ) : (
             <>Iniciar Processo de Adoção <FaWhatsapp /></>
           )}

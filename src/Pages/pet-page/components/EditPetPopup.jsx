@@ -1,6 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { supabase } from '../../../supabaseClient';
 import { v4 as uuidv4 } from 'uuid';
+import { formatPhone, normalizePhoneInput, validatePhone } from '@/utils/validators';
+import { focusField } from '@/utils/formFeedback';
+import FormAlert from '@/Components/FormAlert';
 
 function EditPetPopup({ pet, onClose, onPetUpdate }) {
     // CORRIGIDO: O estado é inicializado com todas as chaves como strings vazias
@@ -10,6 +13,7 @@ function EditPetPopup({ pet, onClose, onPetUpdate }) {
         age: '',
         breed: '',
         location: '',
+        contact_phone: '',
     });
     const [existingPhotos, setExistingPhotos] = useState([]);
     const [photosToDelete, setPhotosToDelete] = useState([]);
@@ -25,6 +29,7 @@ function EditPetPopup({ pet, onClose, onPetUpdate }) {
                 age: pet.age || '',
                 breed: pet.breed || '',
                 location: pet.location || '',
+                contact_phone: pet.contact_phone ? formatPhone(normalizePhoneInput(pet.contact_phone)) : '',
             });
             setExistingPhotos(pet.pet_photos || []);
         }
@@ -32,6 +37,10 @@ function EditPetPopup({ pet, onClose, onPetUpdate }) {
 
     const handleChange = (e) => {
         const { name, value } = e.target;
+        if (name === 'contact_phone') {
+            setFormData(prev => ({ ...prev, contact_phone: formatPhone(value) }));
+            return;
+        }
         setFormData(prev => ({ ...prev, [name]: value }));
     };
 
@@ -49,8 +58,16 @@ function EditPetPopup({ pet, onClose, onPetUpdate }) {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        setLoading(true);
         setError('');
+
+        const phoneCheck = validatePhone(formData.contact_phone);
+        if (!phoneCheck.valid) {
+            setError(phoneCheck.error);
+            focusField('contact_phone');
+            return;
+        }
+
+        setLoading(true);
 
         try {
             // PASSO 1: DELETAR FOTOS MARCADAS
@@ -98,6 +115,7 @@ function EditPetPopup({ pet, onClose, onPetUpdate }) {
                     age: formData.age,
                     breed: formData.breed,
                     location: formData.location,
+                    contact_phone: phoneCheck.digits,
                 })
                 .eq('id', pet.id);
             if (updateError) throw updateError;
@@ -119,6 +137,7 @@ function EditPetPopup({ pet, onClose, onPetUpdate }) {
                 <button className="popup-close-btn" onClick={onClose}>&times;</button>
                 <h2>Editar Informações de {pet.name}</h2>
                 <form onSubmit={handleSubmit} className="edit-pet-form">
+                    <FormAlert message={error} />
                     <label>Nome</label>
                     <input name="name" value={formData.name} onChange={handleChange} />
                     
@@ -133,6 +152,19 @@ function EditPetPopup({ pet, onClose, onPetUpdate }) {
                     
                     <label>Localização</label>
                     <input name="location" value={formData.location} onChange={handleChange} />
+
+                    <label htmlFor="edit-contact_phone">WhatsApp / Telefone de contato</label>
+                    <input
+                        id="edit-contact_phone"
+                        name="contact_phone"
+                        type="tel"
+                        inputMode="numeric"
+                        maxLength={15}
+                        placeholder="(00) 00000-0000"
+                        value={formData.contact_phone}
+                        onChange={handleChange}
+                        required
+                    />
 
                     <hr />
                     
@@ -161,8 +193,6 @@ function EditPetPopup({ pet, onClose, onPetUpdate }) {
                         <input type="file" onChange={handleFileChange} multiple accept="image/*" />
                     </div>
 
-                    {error && <p className="error-message">{error}</p>}
-                    
                     <div className="popup-actions">
                         <button type="button" className="secondary-button" onClick={onClose}>Cancelar</button>
                         <button type="submit" className="primary-button" disabled={loading}>

@@ -2,6 +2,7 @@ import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { supabase } from '../../../supabaseClient'; // Importe o Supabase
 import { buildWhatsAppNumber } from '@/utils/validators';
+import FormAlert from '@/Components/FormAlert';
 
 // Recebe a prop 'isOwner' do componente pai (PetPage.jsx)
 function PetDetails({ pet, isOwner, onEditClick }) {
@@ -24,18 +25,14 @@ function PetDetails({ pet, isOwner, onEditClick }) {
     const ownerDisplayName = userType === 'ONG' ? profile.ong_name : profile.display_name;
     const ownerAvatarUrl = profile.avatar_url
     const ownerId = ownerData.id;
-    const phoneNumber = profile.phone;
+    const phoneNumber = pet.contact_phone || profile.phone;
+    const whatsappNumber = buildWhatsAppNumber(phoneNumber);
 
     const handleAdoptClick = () => {
-        if (!phoneNumber) {
-            alert('O responsável por este pet não cadastrou um número de telefone.');
-            return;
-        }
-        const sanitizedPhoneNumber = buildWhatsAppNumber(phoneNumber);
-        const message = `Olá, ${ownerDisplayName}! Vi o perfil de ${pet.name} no Pet Amigo e tenho interesse em adotá-lo(a).`;
-        const encodedMessage = encodeURIComponent(message);
-        const whatsappUrl = `https://wa.me/${sanitizedPhoneNumber}?text=${encodedMessage}`;
-        window.open(whatsappUrl, '_blank');
+        if (!whatsappNumber) return;
+        const message = `Olá! Tenho interesse em adotar o(a) ${pet.name} que vi no Pet Amigo.`;
+        const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
+        window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
     };
 
     const handleDelete = async () => {
@@ -105,9 +102,18 @@ function PetDetails({ pet, isOwner, onEditClick }) {
                         </button>
                     </div>
                 ) : (
-                    <button className="action-button primary" onClick={handleAdoptClick}>
-                        Quero Adotar
-                    </button>
+                    <>
+                        {!whatsappNumber && (
+                            <FormAlert message="O responsável por este pet não informou telefone de contato." />
+                        )}
+                        <button
+                            className="action-button primary"
+                            onClick={handleAdoptClick}
+                            disabled={!whatsappNumber}
+                        >
+                            {whatsappNumber ? 'Quero Adotar' : 'Contato indisponível'}
+                        </button>
+                    </>
                 )}
             </div>
         </div>

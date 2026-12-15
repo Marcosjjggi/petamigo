@@ -169,8 +169,10 @@ export function validatePhone(value) {
 export function buildWhatsAppNumber(value) {
     const digits = onlyDigits(value);
     if (!digits) return '';
-    if (digits.length <= 11) return `55${digits}`;
-    return digits;
+    // Já tem DDI 55 (ex.: 5589994435239): não duplica
+    if (digits.startsWith('55') && digits.length >= 12) return digits;
+    // Número local (DDD + número): adiciona o DDI 55
+    return `55${digits}`;
 }
 
 /**

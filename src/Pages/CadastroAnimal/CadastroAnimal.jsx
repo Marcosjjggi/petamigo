@@ -1,8 +1,11 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import "./CadastroAnimal.css";
 import { supabase } from "../../supabaseClient";
 import { useAuth } from "@/context/AuthContext";
 import { v4 as uuidv4 } from "uuid";
+import { formatPhone, normalizePhoneInput, validatePhone } from "@/utils/validators";
+import { focusField } from "@/utils/formFeedback";
+import FormAlert from "@/Components/FormAlert";
 
 const CadastroAnimal = () => {
     // Pega os dados do usuário logado do nosso AuthContext
@@ -17,7 +20,17 @@ const CadastroAnimal = () => {
         gender: "",  // 'male', 'female'
         size: "",    // 'small', 'medium', 'large'
         location: "",
+        contact_phone: "",
     });
+
+    // Pré-preenche o telefone com o do perfil, permitindo alterar depois
+    useEffect(() => {
+        if (profile?.phone) {
+            setAnimal((prev) => prev.contact_phone
+                ? prev
+                : { ...prev, contact_phone: formatPhone(normalizePhoneInput(profile.phone)) });
+        }
+    }, [profile]);
 
     const [selectedFiles, setSelectedFiles] = useState([]);
     const [imagePreviews, setImagePreviews] = useState([]);
@@ -27,6 +40,10 @@ const CadastroAnimal = () => {
 
     const handleInputChange = (e) => {
         const { name, value } = e.target;
+        if (name === "contact_phone") {
+            setAnimal((prevAnimal) => ({ ...prevAnimal, contact_phone: formatPhone(value) }));
+            return;
+        }
         setAnimal((prevAnimal) => ({ ...prevAnimal, [name]: value }));
     };
 
@@ -53,6 +70,13 @@ const CadastroAnimal = () => {
             return;
         }
 
+        const phoneCheck = validatePhone(animal.contact_phone);
+        if (!phoneCheck.valid) {
+            setError(phoneCheck.error);
+            focusField("contact_phone");
+            return;
+        }
+
         setLoading(true);
         setError(null);
         setSuccess(false);
@@ -70,6 +94,7 @@ const CadastroAnimal = () => {
                     gender: animal.gender,
                     size: animal.size,
                     location: animal.location,
+                    contact_phone: phoneCheck.digits,
                     owner_id: profile.id, // O 'id' do perfil (user ou ong) é a chave correta para 'owners'
                 })
                 .select()
@@ -121,7 +146,10 @@ const CadastroAnimal = () => {
             
             setSuccess(true);
             // Limpa o formulário após o sucesso
-            setAnimal({ name: "", description: "", age: "", species: "", breed: "", gender: "", size: "", location: "" });
+            setAnimal({
+                name: "", description: "", age: "", species: "", breed: "", gender: "", size: "", location: "",
+                contact_phone: profile?.phone ? formatPhone(normalizePhoneInput(profile.phone)) : "",
+            });
             setSelectedFiles([]);
             setImagePreviews([]);
             alert("Cadastro do animal realizado com sucesso! 🎉");
@@ -147,6 +175,7 @@ const CadastroAnimal = () => {
                         <p>Preencha os dados abaixo para ajudar um animal a encontrar um novo lar. ✨</p>
                     </div>
                     <form onSubmit={handleSubmit} className="cadastro-form">
+                        <FormAlert message={error} />
                         <div className="form-group full-width">
                             <label htmlFor="name">Nome do Animal</label>
                             <input type="text" id="name" name="name" value={animal.name} onChange={handleInputChange} required placeholder="Ex: Thor, Mel, Luna..." />
@@ -194,6 +223,20 @@ const CadastroAnimal = () => {
                             <label htmlFor="location">Localização (Cidade/Estado)</label>
                             <input type="text" id="location" name="location" value={animal.location} onChange={handleInputChange} placeholder="Ex: Picos/PI" />
                         </div>
+                        <div className="form-group full-width">
+                            <label htmlFor="contact_phone">WhatsApp / Telefone de contato para adoção</label>
+                            <input
+                                type="tel"
+                                id="contact_phone"
+                                name="contact_phone"
+                                inputMode="numeric"
+                                maxLength={15}
+                                placeholder="(00) 00000-0000"
+                                value={animal.contact_phone}
+                                onChange={handleInputChange}
+                                required
+                            />
+                        </div>
                         
                         <div className="form-group full-width">
                             <label htmlFor="photo">Fotos do Animal (a primeira será a capa)</label>
@@ -216,7 +259,6 @@ const CadastroAnimal = () => {
                             <button type="submit" disabled={loading} className="submit-button">
                                 {loading ? "Cadastrando..." : "Cadastrar Animal"}
                             </button>
-                            {error && <p className="error-message">{error}</p>}
                             {success && <p className="success-message">Animal cadastrado com sucesso! 🎉</p>}
                         </div>
                     </form>
